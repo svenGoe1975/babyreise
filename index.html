@@ -157,6 +157,13 @@
   .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:26px}
   .wreg{margin:34px 0 8px}
   .wreg h2{font-size:28px} .wreg p{margin:2px 0 0;color:var(--muted)}
+  .who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0 4px;transition:box-shadow .3s}
+  .who > span:first-child{font-weight:600} .who .sync{font-size:12px;color:var(--muted);margin-left:auto}
+  .who.flash{box-shadow:0 0 0 4px var(--orange)}
+  .whohint{background:var(--orange-soft);border-radius:10px;padding:8px 12px;font-size:14px;margin:6px 0}
+  .others{display:flex;flex-wrap:wrap;gap:4px;min-height:0}
+  .others .ob{font-size:12px;border-radius:6px;padding:2px 7px;background:#f1f3f5;color:#495057}
+  .others .ob.ja{background:#e6f4ea;color:#2b8a3e} .others .ob.viell{background:#f4fce3;color:#5c940d} .others .ob.nein{background:#f1f3f5;color:#868e96}
   .show{margin:0 0 26px}
   .show-h{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;position:relative;padding-right:96px}
   .show-h h3{font-size:22px} .show-h span{font-size:13px;color:var(--muted)}
@@ -598,9 +605,28 @@ function renderDay(d){
 
 // ================= Auswahl (Kartenshow) =================
 const WKEY="nl2027-wahl";
-let WS={v:{},c:{},n:{},q:{},g:""};
-try{const x=JSON.parse(localStorage.getItem(WKEY)||"null");if(x)WS=Object.assign(WS,x);if(!WS.c)WS.c={};for(const k in WS.v)if(WS.v[k]==="gern")WS.v[k]="viell";}catch(e){}
-const wsave=()=>{WS.t=new Date().toISOString();try{localStorage.setItem(WKEY,JSON.stringify(WS));}catch(e){}wcount();};
+const API=!LOCAL;           // online: gemeinsamer Speicher auf dem Server
+let PEOPLE=["Sven","Partnerin"];
+let ME=null;try{ME=localStorage.getItem("nl2027-me");}catch(e){}
+let ALLV={};                // {Person: {v,c,n,q,g}}
+const blank=()=>({v:{},c:{},n:{},q:{},g:""});
+const norm=x=>{x=Object.assign(blank(),x||{});if(!x.c)x.c={};for(const k in x.v)if(x.v[k]==="gern")x.v[k]="viell";return x;};
+try{const x=JSON.parse(localStorage.getItem(WKEY)||"null");if(x&&!localStorage.getItem(WKEY+":migr"))ALLV["Sven"]=norm(x);}catch(e){}
+try{const x=JSON.parse(localStorage.getItem(WKEY+":all")||"null");if(x)Object.assign(ALLV,x);}catch(e){}
+let WS=norm(ME&&ALLV[ME]);
+let wsync="";
+function wsetMe(n){ME=n;try{localStorage.setItem("nl2027-me",n);}catch(e){}WS=norm(ALLV[n]);ALLV[n]=WS;}
+let wtimer=null;
+const wsave=()=>{if(!ME)return;WS.t=new Date().toISOString();ALLV[ME]=WS;try{localStorage.setItem(WKEY+":all",JSON.stringify(ALLV));}catch(e){}wcount();
+ if(API){clearTimeout(wtimer);wsyncSet("speichert …");wtimer=setTimeout(()=>{fetch("api/person/"+encodeURIComponent(ME),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(WS)}).then(r=>{if(!r.ok)throw 0;wsyncSet("gespeichert ✓");}).catch(()=>wsyncSet("nicht gespeichert – keine Verbindung"));},600);}};
+function wsyncSet(t){wsync=t;const e=document.getElementById("wsync");if(e)e.textContent=t;}
+async function wload(){if(!API)return false;try{const r=await fetch("api/state",{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();
+ if(d.people&&d.people.length)PEOPLE=d.people;let changed=false;
+ for(const [n,v] of Object.entries(d.votes||{})){if(n===ME&&ALLV[ME]&&ALLV[ME].t&&v.t&&ALLV[ME].t>v.t)continue;const j=JSON.stringify(norm(v));if(JSON.stringify(ALLV[n])!==j){ALLV[n]=norm(v);changed=true;}}
+ if(ME)WS=norm(ALLV[ME]),ALLV[ME]=WS;wsyncSet("verbunden ✓");return changed;}catch(e){wsyncSet("offline – speichert nur auf diesem Gerät");return false;}}
+let SHOWO=false;try{SHOWO=localStorage.getItem("nl2027-showo")==="1";}catch(e){}
+const others=()=>SHOWO?PEOPLE.filter(p=>p!==ME&&ALLV[p]):[];
+function wothers(key,isPlace){return others().map(p=>{const v=(isPlace?ALLV[p].v:ALLV[p].c)[key];return v?`<span class="ob ${v}">${p}: ${VL[v]}</span>`:"";}).join("");}
 let WF={reg:"alle",only:""};
 const VL={ja:"Unbedingt",viell:"Vielleicht",nein:"Eher nicht"};
 function wplacepics(it){let l;
@@ -613,14 +639,14 @@ const PLANL={fest:"Im Plan",opt:"Optional im Plan",neu:"Neu"};
 function wslides(list){if(!list.length)return `<div class="slides"><div class="none">Kein Foto gefunden</div></div>`;
  return `<div class="slides">${list.map((x,j)=>imgTag(x).replace("<img ",`<img class="${j?"":"on"}" `)).join("")}
  ${list.length>1?`<button class="sl prev" aria-label="vorheriges Foto">‹</button><button class="sl next" aria-label="nächstes Foto">›</button><div class="dots">${list.map((_,j)=>`<i class="${j?"":"on"}"></i>`).join("")}</div>`:""}</div>`;}
-function wvote(key,cur){return `<div class="vote" data-key="${key}">${Object.entries(VL).map(([v,l])=>`<button class="${v} ${cur===v?"on":""}" data-v="${v}">${l}</button>`).join("")}</div>`;}
+function wvote(key,cur,isPlace){return `<div class="others" data-ok="${key}" data-pl="${isPlace?1:""}">${wothers(key,isPlace)}</div><div class="vote" data-key="${key}">${Object.entries(VL).map(([v,l])=>`<button class="${v} ${cur===v?"on":""}" data-v="${v}">${l}</button>`).join("")}</div>`;}
 function wshow(it){const pp=wplacepics(it);const pv=WS.v[it.k]||"";
  const intro=`<div class="scard intro ${pv}"><div class="sc-k">Der Ort</div>${wslides(pp.slice(0,10))}<div class="bd">
   <h3>${it.n}</h3><div class="tags"><span class="${it.plan}">${PLANL[it.plan]}</span><span>${it.fit}</span></div>
   <div class="rate">Meine Einschätzung für euch <b>${"●".repeat(it.r)}${"○".repeat(5-it.r)}</b></div>
   <p class="why">${it.why}</p>${it.note?`<div class="wnote">${it.note}</div>`:""}
   <textarea placeholder="Notiz zum Ort …" data-n="${it.k}">${WS.n[it.k]||""}</textarea>
-  <div class="vlabel">Der Ort insgesamt:</div>${wvote(it.k,pv)}</div></div>`;
+  <div class="vlabel">Der Ort insgesamt:</div>${wvote(it.k,pv,true)}</div></div>`;
  const acts=it.a.map((a,i)=>{const key=it.k+"-"+i;const cv=WS.c[key]||"";
   return `<div class="scard ${cv}"><div class="sc-k">${it.n} · ${i+1}/${it.a.length}</div>${wslides(wactpics(it,i,pp))}<div class="bd"><h4>${a[0]}</h4>${a[1]?`<p>${a[1]}</p>`:""}${wvote(key,cv)}</div></div>`;}).join("");
  return `<section class="show" id="w-${it.k}" data-k="${it.k}"><div class="show-h"><h3>${it.n}</h3><span>${it.a.length+1} Karten · zur Seite blättern</span><button class="rowbtn l" aria-label="zurück">‹</button><button class="rowbtn r" aria-label="weiter">›</button></div>
@@ -629,25 +655,30 @@ function wvisible(it){if(WF.reg!=="alle"&&it.reg!==WF.reg)return false;
  if(WF.only==="neu"&&it.plan!=="neu")return false;
  const any=WS.v[it.k]||it.a.some((_,i)=>WS.c[it.k+"-"+i]);
  if(WF.only==="offen"&&any)return false;
- if(WF.only==="ja"&&!(["ja","viell"].includes(WS.v[it.k])||it.a.some((_,i)=>WS.c[it.k+"-"+i]==="ja")))return false;return true;}
-function wstate(it){const v=WS.v[it.k];if(v)return v;const cs=it.a.map((_,i)=>WS.c[it.k+"-"+i]).filter(Boolean);if(cs.includes("ja"))return "ja";if(cs.includes("viell"))return "viell";if(cs.length&&cs.every(x=>x==="nein"))return "nein";return "";}
+ if(WF.only==="ja"&&!(["ja","viell"].includes(WS.v[it.k])||it.a.some((_,i)=>WS.c[it.k+"-"+i]==="ja")))return false;
+ if(WF.only==="beide"){const ps=PEOPLE.filter(p=>ALLV[p]);const good=x=>["ja","viell"].includes(x);if(ps.length<2)return false;if(!(ps.every(p=>good(ALLV[p].v[it.k]))||it.a.some((_,i)=>ps.every(p=>ALLV[p].c[it.k+"-"+i]==="ja"))))return false;}
+ return true;}
+function wstate(it){const all=PEOPLE.map(p=>ALLV[p]).filter(Boolean);const pv=all.map(x=>x.v[it.k]).filter(Boolean);if(pv.length){if(pv.includes("ja")&&!pv.includes("nein"))return "ja";if(pv.every(x=>x==="nein"))return "nein";return "viell";}const cs=all.flatMap(x=>it.a.map((_,i)=>x.c[it.k+"-"+i])).filter(Boolean);if(cs.includes("ja"))return "ja";if(cs.includes("viell"))return "viell";if(cs.length&&cs.every(x=>x==="nein"))return "nein";return "";}
 function wcount(){const el=document.getElementById("wcnt");if(!el)return;const all=Object.values(WS.c).concat(Object.values(WS.v));const total=WAHL.reduce((s,it)=>s+it.a.length+1,0);
  el.innerHTML=`<b>${all.filter(x=>x==="ja").length}</b> unbedingt · <b>${all.filter(x=>x==="viell").length}</b> vielleicht · <b>${all.filter(x=>x==="nein").length}</b> eher nicht · ${total-all.length} Karten offen`;wmarkers();}
 let wmap=null,wmk={};
 const VCOL={ja:"#2b8a3e",viell:"#74b816",nein:"#adb5bd","":"#7048e8"};
 function wmarkers(){if(!wmap)return;WAHL.forEach(it=>{const m=wmk[it.k];const s=wstate(it);if(m)m.setStyle({fillColor:VCOL[s],radius:s==="ja"?9:7});});}
-function wsummary(){const L={ja:[],viell:[],nein:[]};WAHL.forEach(it=>{const pv=WS.v[it.k];const rows=it.a.map((a,i)=>[a[0],WS.c[it.k+"-"+i]]).filter(x=>x[1]);if(!pv&&!rows.length)return;
+function wsummary(){return PEOPLE.filter(p=>ALLV[p]).map(p=>{const save=WS;WS=ALLV[p];const t="### "+p+"\n"+wsum1();WS=save;return t;}).join("\n\n")||wsum1();}
+function wsum1(){const L={ja:[],viell:[],nein:[]};WAHL.forEach(it=>{const pv=WS.v[it.k];const rows=it.a.map((a,i)=>[a[0],WS.c[it.k+"-"+i]]).filter(x=>x[1]);if(!pv&&!rows.length)return;
  L[pv||wstate(it)||"viell"].push(`- ${it.n}${pv?"":" (Ort nicht bewertet)"}${WS.n[it.k]?" – Notiz: "+WS.n[it.k]:""}\n${rows.map(r=>`    · ${r[0]}: ${VL[r[1]]}`).join("\n")}`);});
  const q=WAHL_Q.map(x=>WS.q[x.id]!=null?`- ${x.q} ${x.o[WS.q[x.id]]}`:"").filter(Boolean);
  return `Unsere Auswahl\n\nGrundsätzliches:\n${q.join("\n")||"-"}\n\nUnbedingt:\n${L.ja.join("\n")||"-"}\n\nVielleicht:\n${L.viell.join("\n")||"-"}\n\nEher nicht:\n${L.nein.join("\n")||"-"}\n\nSonst noch:\n${WS.g||"-"}`;}
 function renderWahl(){ALL=[];const v=document.getElementById("wahlview");
  let h=`<div class="daynav"><a href="#start">← Übersicht</a><span></span></div>
- <h1>Was wollt ihr sehen?</h1><p class="lead">Jeder Ort ist eine Reihe von Karten: zuerst der Ort selbst, dann alles, was man dort machen kann. Schaltet bei jeder Karte mit ‹ › durch die Fotos (oder klickt ein Foto für die große Ansicht) und sagt <b>Unbedingt</b>, <b>Vielleicht</b> oder <b>Eher nicht</b>. Mit den Pfeilen oben rechts blättert ihr zur nächsten Karte. Alles wird automatisch gespeichert.</p>
+ <div class="who"><span>Wer bewertet gerade?</span>${PEOPLE.map(p=>`<button class="chipbtn ${p===ME?"on":""}" data-me="${p}">${p}</button>`).join("")}<button class="chipbtn ${SHOWO?"on":""}" data-showo>${SHOWO?"Andere Bewertung sichtbar":"Andere Bewertung ausgeblendet"}</button>${API?`<button class="chipbtn" data-rename>✎ Namen ändern</button><span class="sync" id="wsync">${wsync}</span>`:`<span class="sync">Lokale Kopie – speichert nur auf diesem Gerät</span>`}</div>
+ ${ME?"":`<div class="whohint">Bitte zuerst oben euren Namen antippen – dann zählt jede Bewertung für die richtige Person.</div>`}
+ <h1>Was wollt ihr sehen?</h1><p class="lead">Jede Person bewertet für sich – mit eigenen Notizen. Danach führe ich eure beiden Auswahlen zusammen. Jeder Ort ist eine Reihe von Karten: zuerst der Ort selbst, dann alles, was man dort machen kann. Schaltet bei jeder Karte mit ‹ › durch die Fotos (oder klickt ein Foto für die große Ansicht) und sagt <b>Unbedingt</b>, <b>Vielleicht</b> oder <b>Eher nicht</b>. Mit den Pfeilen oben rechts blättert ihr zur nächsten Karte. Alles wird automatisch gespeichert.</p>
  <h2 class="sec-h">Erst das Grundsätzliche</h2><div class="qgrid">${WAHL_Q.map(q=>`<div class="qbox" data-q="${q.id}"><h3>${q.q}</h3><div class="opts">${q.o.map((o,i)=>`<button class="chipbtn ${WS.q[q.id]===i?"on":""}" data-o="${i}">${o}</button>`).join("")}</div></div>`).join("")}</div>
  <div class="wbar"><span class="cnt" id="wcnt"></span>
   <button class="chipbtn ${WF.reg==="alle"?"on":""}" data-reg="alle">Alle Regionen</button>${WAHL_REG.map(r=>`<button class="chipbtn ${WF.reg===r.id?"on":""}" data-reg="${r.id}">${r.n}</button>`).join("")}
   <span style="width:100%"></span>
-  <button class="chipbtn ${WF.only===""?"on":""}" data-only="">Alle Orte</button><button class="chipbtn ${WF.only==="neu"?"on":""}" data-only="neu">Nur neue</button><button class="chipbtn ${WF.only==="offen"?"on":""}" data-only="offen">Noch nicht bewertet</button><button class="chipbtn ${WF.only==="ja"?"on":""}" data-only="ja">Unsere Favoriten</button>
+  <button class="chipbtn ${WF.only===""?"on":""}" data-only="">Alle Orte</button><button class="chipbtn ${WF.only==="neu"?"on":""}" data-only="neu">Nur neue</button><button class="chipbtn ${WF.only==="offen"?"on":""}" data-only="offen">Noch nicht bewertet</button><button class="chipbtn ${WF.only==="ja"?"on":""}" data-only="ja">Meine Favoriten</button><button class="chipbtn ${WF.only==="beide"?"on":""}" data-only="beide">Beide dafür</button>
  </div>
  <div id="wahlmap"></div><div class="legend"><span><i style="background:#2b8a3e"></i>Unbedingt</span><span><i style="background:#74b816"></i>Vielleicht</span><span><i style="background:#adb5bd"></i>Eher nicht</span><span><i style="background:#7048e8"></i>noch offen</span><span>Punkt anklicken springt zum Ort</span></div>`;
  WAHL_REG.forEach(r=>{const items=WAHL.filter(it=>it.reg===r.id&&wvisible(it));if(!items.length)return;
@@ -662,8 +693,16 @@ function renderWahl(){ALL=[];const v=document.getElementById("wahlview");
   const b=[];WAHL.forEach(it=>{b.push(it.ll);wmk[it.k]=L.circleMarker(it.ll,{radius:7,color:"#fff",weight:2,fillColor:VCOL[""],fillOpacity:1}).addTo(wmap).bindTooltip(it.n).on("click",()=>{WF.reg="alle";WF.only="";renderWahl();setTimeout(()=>{const e=document.getElementById("w-"+it.k);if(e)e.scrollIntoView({behavior:"smooth",block:"center"});},50);});});
   wmap.fitBounds(b,{padding:[20,20]});wmarkers();}catch(e){}
 }
+function wrefreshOthers(){document.querySelectorAll("#wahlview .others").forEach(o=>{o.innerHTML=wothers(o.dataset.ok,!!o.dataset.pl);});wcount();}
+setInterval(async()=>{const wv=document.getElementById("wahlview");if(wv.hidden||document.hidden)return;if(await wload())wrefreshOthers();},15000);
+document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&!document.getElementById("wahlview").hidden&&await wload())wrefreshOthers();});
 function wslide(sl,d){const imgs=[...sl.querySelectorAll("img")];if(imgs.length<2)return;let i=imgs.findIndex(x=>x.classList.contains("on"));imgs[i].classList.remove("on");i=(i+d+imgs.length)%imgs.length;imgs[i].classList.add("on");sl.querySelectorAll(".dots i").forEach((x,j)=>x.classList.toggle("on",j===i));}
 document.addEventListener("click",e=>{const wv=document.getElementById("wahlview");if(wv.hidden||!wv.contains(e.target))return;
+ if(e.target.closest("[data-showo]")){SHOWO=!SHOWO;try{localStorage.setItem("nl2027-showo",SHOWO?"1":"0");}catch(x){}renderWahl();return;}
+ const mb=e.target.closest("[data-me]");if(mb){wsetMe(mb.dataset.me);renderWahl();return;}
+ if(e.target.closest("[data-rename]")){const l=PEOPLE.map((p,i)=>prompt("Name für Person "+(i+1)+":",p)||p);if(l.join()!==PEOPLE.join()){const old=PEOPLE;PEOPLE=l;old.forEach((o,i)=>{if(ALLV[o]&&o!==l[i]){ALLV[l[i]]=ALLV[o];delete ALLV[o];}});if(ME&&old.includes(ME))wsetMe(l[old.indexOf(ME)]);
+  fetch("api/people",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:l})});PEOPLE.forEach(p=>{if(ALLV[p])fetch("api/person/"+encodeURIComponent(p),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(ALLV[p])});});renderWahl();}return;}
+ if(!ME&&e.target.closest(".vote button,.qbox .chipbtn")){const w=document.querySelector(".who");w.classList.add("flash");w.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>w.classList.remove("flash"),1500);return;}
  const sb=e.target.closest(".slides .sl");if(sb){e.stopPropagation();wslide(sb.closest(".slides"),sb.classList.contains("next")?1:-1);return;}
  const rb2=e.target.closest(".rowbtn");if(rb2){const row=rb2.closest(".show").querySelector(".row");row.scrollBy({left:(rb2.classList.contains("r")?1:-1)*(row.querySelector(".scard").offsetWidth+16),behavior:"smooth"});return;}
  const vb=e.target.closest(".vote button");if(vb){const box=vb.closest(".vote");const key=box.dataset.key;const isPlace=!key.match(/-\d+$/)||WAHL.some(it=>it.k===key);const store=isPlace?WS.v:WS.c;
@@ -675,13 +714,13 @@ document.addEventListener("click",e=>{const wv=document.getElementById("wahlview
  const rb=e.target.closest("[data-reg]");if(rb){WF.reg=rb.dataset.reg;renderWahl();return;}
  const ob=e.target.closest("[data-only]");if(ob){WF.only=ob.dataset.only;renderWahl();return;}
  if(e.target.id==="wcopy"){const t=wsummary();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{e.target.textContent="Kopiert ✓";}).catch(()=>{prompt("Text kopieren:",t);});return;}
- if(e.target.id==="wreset"){if(confirm("Wirklich alle Bewertungen löschen?")){WS={v:{},c:{},n:{},q:{},g:""};wsave();renderWahl();}return;}
+ if(e.target.id==="wreset"){if(confirm("Wirklich alle deine Bewertungen ("+ME+") löschen?")){WS=blank();wsave();renderWahl();}return;}
 },true);
-document.addEventListener("input",e=>{if(e.target.matches(".scard textarea")){WS.n[e.target.dataset.n]=e.target.value;wsave();}if(e.target.id==="gnote"){WS.g=e.target.value;wsave();}});
+document.addEventListener("input",e=>{if(!ME)return;if(e.target.matches(".scard textarea")){WS.n[e.target.dataset.n]=e.target.value;wsave();}if(e.target.id==="gnote"){WS.g=e.target.value;wsave();}});
 let overviewMap=null;
 function route(){const id=location.hash.slice(1);const d=DAYS.find(x=>x.id===id);
  const ov=document.getElementById("overview"),dv=document.getElementById("dayview"),wv=document.getElementById("wahlview");wv.hidden=true;
- if(id==="auswahl"){ov.hidden=true;dv.hidden=true;wv.hidden=false;renderWahl();window.scrollTo(0,0);return;}
+ if(id==="auswahl"){ov.hidden=true;dv.hidden=true;wv.hidden=false;renderWahl();window.scrollTo(0,0);wload().then(ch=>{if(ch||API)renderWahl();});return;}
  if(d){ov.hidden=true;dv.hidden=false;renderDay(d);window.scrollTo(0,0);}
  else{ov.hidden=false;dv.hidden=true;ALL=[];if(overviewMap)setTimeout(()=>overviewMap.invalidateSize(),50);
   const el=id&&id!=="start"&&document.getElementById(id);if(el)el.scrollIntoView();else window.scrollTo(0,0);}

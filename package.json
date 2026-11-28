@@ -1,0 +1,10 @@
+{
+  "name": "babyreise",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Reiseplanung Niederlande Mai 2027 mit gemeinsamer Auswahl",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "pg": "^8.13.0" }
+}
