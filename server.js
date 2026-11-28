@@ -32,7 +32,7 @@ async function put(id, data) {
 }
 async function state() {
   const all = await getAll();
-  const people = (all.people && all.people.data && all.people.data.list) || ["Sven", "Partnerin"];
+  const people = (all.people && all.people.data && all.people.data.list) || ["Sven", "Viv"];
   const votes = {};
   Object.keys(all).forEach(k => { if (k.startsWith("p:")) votes[k.slice(2)] = all[k].data; });
   return { people, votes, t: new Date().toISOString() };
