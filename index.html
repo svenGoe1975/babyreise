@@ -101,6 +101,21 @@
   .gr{white-space:nowrap;font-weight:600;color:#b7791f;font-size:13px} .gr small{font-weight:400;color:var(--muted)}
   .rates{display:flex;flex-wrap:wrap;gap:4px 6px}
   .rt{font-size:12px;background:#fdf3e1;color:#8a5a12;border-radius:5px;padding:2px 7px;white-space:nowrap} .rt b{font-weight:600} .rt small{color:var(--muted)}
+  .pr-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0 26px}
+  .pr-sum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px} .pr-sum b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--orange)}
+  .prday{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px}
+  .prday h3{margin:0 0 4px;font-family:Fraunces,Georgia,serif;font-size:21px} .prday .km{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .prday ul{margin:6px 0 10px;padding-left:18px;font-size:14px} .prday li{margin:2px 0}
+  .prday .eatl{font-size:13px;color:var(--muted);margin:4px 0 10px} .prday .eatl b{color:var(--ink);font-weight:600}
+  .prbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+  .chipbtn.ok.on{background:#2b8a3e;border-color:#2b8a3e;color:#fff} .chipbtn.chg.on{background:var(--orange);border-color:var(--orange);color:#fff}
+  .prday textarea,#prg{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;min-height:42px}
+  .prother{font-size:13px;background:#f1f3f5;border-radius:8px;padding:6px 10px;margin-top:8px}
+  .prother.ok{background:#ebfbee} .prother.chg{background:var(--orange-soft)}
+  .htab{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 4px} .htab td,.htab th{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle} .htab th{font-size:12px;color:var(--muted);font-weight:600}
+  .htab .fav{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:13px} .htab .fav.on{background:var(--orange);color:#fff;border-color:var(--orange)}
+  .htab .fo{font-size:12px;color:var(--muted)}
+  .todo li{margin:4px 0}
   .grnote{font-size:12px;color:var(--muted);margin:8px 0 0}
   .eat li b{color:var(--ink)} .eat li .when{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--orange);font-weight:600}
   .stay{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line)}
@@ -226,12 +241,12 @@
       <span>ca. 1.150 km Auto</span>
       <span>2 Tulpengebiete · Keukenhof · 6 schöne Städte</span>
     </div>
-    <a class="wahl-cta" href="#auswahl">✓ Orte und Aktionen gemeinsam auswählen →</a>
+    <a class="wahl-cta" href="#pruefen">✓ Die fertige Reise gemeinsam prüfen →</a>
   </div>
 </header>
 
 <nav class="days"><div class="wrap">
-  <a href="#auswahl" class="hl">✓ Auswählen</a><a href="#start">Übersicht</a><a href="#route">Route</a>
+  <a href="#pruefen" class="hl">✓ Reise prüfen</a><a href="#auswahl">Auswahl</a><a href="#start">Übersicht</a><a href="#route">Route</a>
   <a href="#tag1">Tag 1</a><a href="#tag2">Tag 2</a><a href="#tag3">Tag 3</a><a href="#tag4">Tag 4</a>
   <a href="#tag5">Tag 5</a><a href="#tag6">Tag 6</a><a href="#tag7">Tag 7</a><a href="#tag8">Tag 8</a>
   <a href="#unterkunft">Airbnb?</a><a href="#praktisch">Gut zu wissen</a>
@@ -334,6 +349,7 @@
 </div>
 <main id="dayview" class="wrap" hidden></main>
 <main id="wahlview" class="wrap" hidden></main>
+<main id="pruefview" class="wrap" hidden></main>
 <section id="bildnachweise" style="padding-top:10px"><div class="wrap">
   <h2 class="section-title" style="font-size:22px">Bildnachweise</h2>
   <p class="lead" style="font-size:13px">Alle Fotos stammen von Wikimedia Commons und stehen unter freien Lizenzen. Urheber und Lizenz je Bild:</p>
@@ -610,8 +626,8 @@ const API=!LOCAL;           // online: gemeinsamer Speicher auf dem Server
 let PEOPLE=["Sven","Viv"];
 let ME=null;try{ME=localStorage.getItem("nl2027-me");}catch(e){}
 let ALLV={};                // {Person: {v,c,n,q,g}}
-const blank=()=>({v:{},c:{},n:{},q:{},g:""});
-const norm=x=>{x=Object.assign(blank(),x||{});if(!x.c)x.c={};for(const k in x.v)if(x.v[k]==="gern")x.v[k]="viell";return x;};
+const blank=()=>({v:{},c:{},n:{},q:{},g:"",p:{},pn:{},h:{},pg:""});
+const norm=x=>{x=Object.assign(blank(),x||{});if(!x.c)x.c={};["p","pn","h"].forEach(k=>{if(!x[k])x[k]={};});for(const k in x.v)if(x.v[k]==="gern")x.v[k]="viell";return x;};
 try{const x=JSON.parse(localStorage.getItem(WKEY)||"null");if(x&&!localStorage.getItem(WKEY+":migr"))ALLV["Sven"]=norm(x);}catch(e){}
 try{const x=JSON.parse(localStorage.getItem(WKEY+":all")||"null");if(x)Object.assign(ALLV,x);}catch(e){}
 let WS=norm(ME&&ALLV[ME]);
@@ -718,9 +734,42 @@ document.addEventListener("click",e=>{const wv=document.getElementById("wahlview
  if(e.target.id==="wreset"){if(confirm("Wirklich alle deine Bewertungen ("+ME+") löschen?")){WS=blank();wsave();renderWahl();}return;}
 },true);
 document.addEventListener("input",e=>{if(!ME)return;if(e.target.matches(".scard textarea")){WS.n[e.target.dataset.n]=e.target.value;wsave();}if(e.target.id==="gnote"){WS.g=e.target.value;wsave();}});
+
+// ===== Reise prüfen =====
+const PR_TODO=["Unterkünfte für alle vier Standorte buchen (Feiertagswoche, früh)","Keukenhof-Tickets für Mi 5.5., erstes Zeitfenster 8 Uhr","Flüsterboot in Giethoorn für So 2.5., 7:30 Uhr","Tisch bei Moeders, Amsterdam, Mo 3.5. abends","Abendessen am Di 4.5. in Haarlem so legen, dass ihr um 20 Uhr sitzt (Dodenherdenking)","Optional: Kaatje bij de Sluis (Sterne-Restaurant), Ratatouille Haarlem, Mejuffrouw Janssen Utrecht","Parken in Amsterdam klären (Hotel oder P+R)","Abstimmungsdaten vor Ablauf der Datenbank sichern (Todoist 23.12.)"];
+const PR_BASE=[["giethoorn","Giethoorn","Sa 1.5. – Mo 3.5. · 2 Nächte"],["amsterdam","Amsterdam","Mo 3.5. – Di 4.5. · 1 Nacht"],["haarlem","Haarlem","Di 4.5. – Do 6.5. · 2 Nächte"],["utrecht","Utrecht","Do 6.5. – Sa 8.5. · 2 Nächte"]];
+const prOther=()=>PEOPLE.filter(p=>p!==ME&&ALLV[p]);
+function prStat(p){const x=ALLV[p];if(!x||!x.p)return "";const ok=Object.values(x.p).filter(v=>v==="ok").length,ch=Object.values(x.p).filter(v=>v==="chg").length;return `${p}: ${ok} passt · ${ch} ändern`;}
+function prOthersFor(key){return prOther().map(p=>{const x=ALLV[p];const v=x.p&&x.p[key];const n=x.pn&&x.pn[key];if(!v&&!n)return "";return `<div class="prother ${v||""}"><b>${p}:</b> ${v==="ok"?"✓ passt":v==="chg"?"✎ ändern":""}${n?" – „"+esc(n)+"“":""}</div>`;}).join("");}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function prBtns(key){const v=ME&&WS.p[key];return `<div class="prbtns" data-pk="${key}"><button class="chipbtn ok ${v==="ok"?"on":""}" data-pv="ok">✓ Passt</button><button class="chipbtn chg ${v==="chg"?"on":""}" data-pv="chg">✎ Ändern</button></div><textarea data-pn="${key}" placeholder="Anmerkung (optional) – was soll anders werden?">${esc((ME&&WS.pn[key])||"")}</textarea>${prOthersFor(key)}`;}
+function renderPruef(){ALL=[];const v=document.getElementById("pruefview");
+ let h=`<div class="daynav"><a href="#start">← Übersicht</a><span></span></div>
+ <div class="who"><span>Wer prüft gerade?</span>${PEOPLE.map(p=>`<button class="chipbtn ${p===ME?"on":""}" data-prme="${p}">${p}</button>`).join("")}${API?`<span class="sync" id="wsync">${wsync}</span>`:`<span class="sync">Lokale Kopie – speichert nur auf diesem Gerät</span>`}</div>
+ ${ME?"":`<div class="whohint">Bitte zuerst oben euren Namen antippen.</div>`}
+ <h1>Die Reise prüfen</h1><p class="lead">So sieht die Reise nach eurer Abstimmung aus. Geht Tag für Tag durch und sagt jeweils <b>Passt</b> oder <b>Ändern</b>, bei Bedarf mit einer Anmerkung. Bei den Hotels markiert jede Person ihren Favoriten. Was die andere Person gesagt hat, steht direkt darunter. Alles wird automatisch gespeichert.</p>
+ <div class="pr-sum"><div><b>Termin</b>Sa 1. – Sa 8. Mai 2027</div><div><b>Route</b>Giethoorn → Amsterdam → Haarlem → Utrecht</div><div><b>Umfang</b>7 Nächte · ca. 1.150 km</div><div><b>Stand</b>${PEOPLE.map(prStat).filter(Boolean).join("<br>")||"noch nichts geprüft"}</div></div>
+ <h2 class="sec-h">Tag für Tag</h2>`;
+ DAYS.forEach((d,i)=>{const X=EXTRA[d.id]||{};h+=`<div class="prday"><h3>Tag ${i+1} · ${d.date} – ${d.title}</h3><div class="km">${d.km||""}${d.night?" · "+d.night:""}</div>
+  <ul>${d.stops.map(s=>`<li>${s.optional?"<i>optional:</i> ":""}<b>${s.time?s.time+" ":""}${s.name}</b></li>`).join("")}</ul>
+  ${X.eat?`<div class="eatl">Essen: ${X.eat.filter(e=>e.r).map(e=>`<b>${e.n}</b> ${String(e.r).replace(".",",")}★`).join(" · ")}</div>`:""}
+  <a href="#${d.id}" style="font-size:13px">Tagesseite mit Fotos und Karte →</a>${prBtns(d.id)}</div>`;});
+ h+=`<h2 class="sec-h">Unterkünfte – euer Favorit je Ort</h2>`;
+ PR_BASE.forEach(([k,n,when])=>{const B=HOTELBASE[k];h+=`<div class="prday"><h3>${n}</h3><div class="km">${when}</div><table class="htab"><tr><th>Hotel</th><th>Google</th><th>Booking</th><th>Check24</th><th>Preis</th><th></th></tr>${B.list.map(x=>{const mine=ME&&WS.h[k]===x.n;const os=prOther().filter(p=>(ALLV[p].h||{})[k]===x.n);return `<tr><td><b>${x.n}</b>${os.length?`<div class="fo">Favorit von ${os.join(", ")}</div>`:""}</td><td>${x.r?String(x.r).replace(".",","):"–"}</td><td>${x.b?x.b[0].toFixed(1).replace(".",","):"–"}</td><td>${x.k?x.k[0].toFixed(1).replace(".",","):"–"}</td><td style="font-size:12px">${x.p}</td><td><button class="fav ${mine?"on":""}" data-hb="${k}" data-hn="${esc(x.n)}">${mine?"★ Favorit":"☆"}</button></td></tr>`;}).join("")}</table>${prBtns("hotel-"+k)}</div>`;});
+ h+=`<h2 class="sec-h">Noch zu buchen</h2><div class="prday"><ul class="todo">${PR_TODO.map(t=>`<li>${t}</li>`).join("")}</ul></div>
+ <h2 class="sec-h">Sonst noch etwas?</h2><div class="prday"><textarea id="prg" placeholder="Allgemeine Anmerkung zur Reise">${esc((ME&&WS.pg)||"")}</textarea>${prOther().map(p=>ALLV[p].pg?`<div class="prother"><b>${p}:</b> „${esc(ALLV[p].pg)}“</div>`:"").join("")}</div>`;
+ v.innerHTML=h;}
+document.addEventListener("click",e=>{const pv=document.getElementById("pruefview");if(pv.hidden||!pv.contains(e.target))return;
+ const me=e.target.closest("[data-prme]");if(me){wsetMe(me.dataset.prme);renderPruef();return;}
+ const b=e.target.closest("[data-pv]");if(b){if(!ME){alert("Bitte zuerst oben euren Namen antippen.");return;}const k=b.parentElement.dataset.pk;WS.p[k]=WS.p[k]===b.dataset.pv?undefined:b.dataset.pv;if(!WS.p[k])delete WS.p[k];wsave();renderPruef();return;}
+ const f=e.target.closest("[data-hb]");if(f){if(!ME){alert("Bitte zuerst oben euren Namen antippen.");return;}const k=f.dataset.hb;WS.h[k]=WS.h[k]===f.dataset.hn?undefined:f.dataset.hn;if(!WS.h[k])delete WS.h[k];wsave();renderPruef();return;}
+},true);
+document.addEventListener("input",e=>{const pv=document.getElementById("pruefview");if(pv.hidden||!ME)return;if(e.target.matches("textarea[data-pn]")){WS.pn[e.target.dataset.pn]=e.target.value;wsave();}if(e.target.id==="prg"){WS.pg=e.target.value;wsave();}});
+setInterval(async()=>{const pv=document.getElementById("pruefview");if(pv.hidden||document.hidden)return;if(document.activeElement&&document.activeElement.tagName==="TEXTAREA")return;if(await wload())renderPruef();},15000);
 let overviewMap=null;
 function route(){const id=location.hash.slice(1);const d=DAYS.find(x=>x.id===id);
- const ov=document.getElementById("overview"),dv=document.getElementById("dayview"),wv=document.getElementById("wahlview");wv.hidden=true;
+ const ov=document.getElementById("overview"),dv=document.getElementById("dayview"),wv=document.getElementById("wahlview"),pv=document.getElementById("pruefview");wv.hidden=true;pv.hidden=true;
+ if(id==="pruefen"){ov.hidden=true;dv.hidden=true;pv.hidden=false;renderPruef();window.scrollTo(0,0);wload().then(()=>renderPruef());return;}
  if(id==="auswahl"){ov.hidden=true;dv.hidden=true;wv.hidden=false;renderWahl();window.scrollTo(0,0);wload().then(ch=>{if(ch||API)renderWahl();});return;}
  if(d){ov.hidden=true;dv.hidden=false;renderDay(d);window.scrollTo(0,0);}
  else{ov.hidden=false;dv.hidden=true;ALL=[];if(overviewMap)setTimeout(()=>overviewMap.invalidateSize(),50);
