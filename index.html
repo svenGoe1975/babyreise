@@ -270,12 +270,12 @@
       <span>ca. 1.150 km Auto</span>
       <span>2 Tulpengebiete · Keukenhof · 6 schöne Städte</span>
     </div>
-    <a class="wahl-cta" href="#verlauf">Verlauf ansehen und Hotels auswählen →</a>
+    <a class="wahl-cta" href="#verlauf">Den Reiseverlauf ansehen →</a>
   </div>
 </header>
 
 <nav class="days"><div class="wrap">
-  <a href="#verlauf" class="hl">Verlauf &amp; Hotels</a><a href="#pruefen">✓ Reise prüfen</a><a href="#auswahl">Auswahl</a><a href="#start">Übersicht</a><a href="#route">Route</a>
+  <a href="#verlauf" class="hl">Reiseverlauf</a><a href="#start">Übersicht</a><a href="#route">Route</a>
   <a href="#tag1">Tag 1</a><a href="#tag2">Tag 2</a><a href="#tag3">Tag 3</a><a href="#tag4">Tag 4</a>
   <a href="#tag5">Tag 5</a><a href="#tag6">Tag 6</a><a href="#tag7">Tag 7</a><a href="#tag8">Tag 8</a>
   <a href="#unterkunft">Airbnb?</a><a href="#praktisch">Gut zu wissen</a>
@@ -805,18 +805,16 @@ function vVerdict(k){const ps=vPicks(k);if(!ps.length)return ["open","Noch keine
  if(ps.length>=2&&names.length===1)return ["ok","✓ Beide wollen: "+names[0]];
  if(ps.length===1)return ["open",ps[0][0]+" wählt "+ps[0][1]+" – "+PEOPLE.filter(p=>p!==ps[0][0]).join(", ")+" noch offen"];
  return ["split","Noch uneinig: "+ps.map(x=>x[0]+" → "+x[1]).join(" · ")];}
-function vStay(st){const B=HOTELBASE[st.k];const [cls,txt]=vVerdict(st.k);
- return `<div class="tl-stay" id="stay-${st.k}"><h3>Übernachten in ${st.n}</h3><div class="when">${st.when}</div><div class="verdict ${cls}">${txt}</div>
- <div class="vcards">${B.list.map(x=>{const who=vPicks(st.k).filter(z=>z[1]===x.n).map(z=>z[0]);const mine=ME&&WS.h[st.k]===x.n;const both=who.length>=2;
-  return `<div class="vcard ${mine?"mine":""} ${both?"both":""}"><div class="ph" style="background-image:url('${/^https?:/.test(x.img)?x.img:SRC(x.img,800)}')">${who.length?`<div class="who">${who.map(w=>`<span>★ ${w}</span>`).join("")}</div>`:""}</div>
+function vStay(st){const B=HOTELBASE[st.k];
+ return `<div class="tl-stay" id="stay-${st.k}"><h3>Übernachten in ${st.n}</h3><div class="when">${st.when} · Hotelvorschläge</div>
+ <div class="vcards">${B.list.map(x=>{
+  return `<div class="vcard"><div class="ph" style="background-image:url('${/^https?:/.test(x.img)?x.img:SRC(x.img,800)}')"></div>
   <div class="bd"><h5>${x.n}</h5><div class="rates">${RATES(x)}</div><div class="price">${x.p}</div><p>${x.d}</p>
-  <div class="act"><button class="pick" data-vb="${st.k}" data-vn="${esc(x.n)}">${mine?"★ Meine Wahl":"Auswählen"}</button><a href="${x.url}" target="_blank">Website →</a></div></div></div>`;}).join("")}</div></div>`;}
+  <div class="act"><a href="${x.url}" target="_blank">Website →</a></div></div></div>`;}).join("")}</div></div>`;}
 function renderVerlauf(){ALL=[];const v=document.getElementById("verlaufview");
  let h=`<div class="daynav"><a href="#start">← Übersicht</a><span></span></div>
- <div class="who"><span>Wer wählt gerade?</span>${PEOPLE.map(p=>`<button class="chipbtn ${p===ME?"on":""}" data-vme="${p}">${p}</button>`).join("")}${API?`<span class="sync" id="wsync">${wsync}</span>`:`<span class="sync">Lokale Kopie – speichert nur auf diesem Gerät</span>`}</div>
- ${ME?"":`<div class="whohint">Bitte zuerst oben euren Namen antippen – dann zählt die Hotelwahl für die richtige Person.</div>`}
- <h1>Der Verlauf eurer Reise</h1><p class="lead">So läuft die Woche, wie sie jetzt geplant ist: acht Tage, vier Standorte. An jeder Übernachtung stehen die vorgeschlagenen Hotels. Jede Person wählt ihren Favoriten; sobald ihr beide dasselbe Hotel wählt, ist es grün markiert. Alles speichert automatisch.</p>
- <div class="vstat">${V_STAYS.map(st=>{const [c,t]=vVerdict(st.k);return `<a href="#verlauf" data-vjump="${st.k}"><div class="n">${st.n} · ${st.when.split(" · ")[1]}</div><div class="s ${c}">${t}</div></a>`;}).join("")}</div>
+ <h1>Der Reiseverlauf</h1><p class="lead">So läuft eure Woche: Samstag, 1. Mai, bis Samstag, 8. Mai 2027, sieben Nächte an vier Standorten. Nach jeder Anreise stehen die Hotelvorschläge für diesen Ort, mit Bewertungen und Link zum Buchen.</p>
+ <div class="vstat">${V_STAYS.map((st,i)=>`<a href="#verlauf" data-vjump="${st.k}"><div class="n">${i+1} · ${st.n}</div><div class="s">${st.when}</div></a>`).join("")}</div>
  <div id="vmap"></div><div class="tl">`;
  DAYS.forEach((d,i)=>{h+=`<div class="tl-day"><div class="dt">${d.n} · ${d.date}</div><h3><a href="#${d.id}">${d.title}</a></h3><div class="km">${d.km||""}</div><ul>${d.stops.map(s=>`<li>${s.optional?"<i>optional:</i> ":""}${s.time?s.time+" – ":""}<b>${s.name}</b></li>`).join("")}</ul>${d.night?`<span class="bed">${d.night}</span>`:""}</div>`;
   const st=V_STAYS.find(x=>x.after===d.id);if(st)h+=vStay(st);});
@@ -827,15 +825,13 @@ function renderVerlauf(){ALL=[];const v=document.getElementById("verlaufview");
   vmap.fitBounds(b.filter(x=>x[1]>3.5),{padding:[20,20]});}catch(e){}
 }
 document.addEventListener("click",e=>{const vv=document.getElementById("verlaufview");if(vv.hidden||!vv.contains(e.target))return;
- const me=e.target.closest("[data-vme]");if(me){wsetMe(me.dataset.vme);renderVerlauf();return;}
  const j=e.target.closest("[data-vjump]");if(j){e.preventDefault();document.getElementById("stay-"+j.dataset.vjump).scrollIntoView({behavior:"smooth"});return;}
- const b=e.target.closest("[data-vb]");if(b){if(!ME){alert("Bitte zuerst oben euren Namen antippen.");return;}const k=b.dataset.vb,y=window.scrollY;WS.h[k]=WS.h[k]===b.dataset.vn?undefined:b.dataset.vn;if(!WS.h[k])delete WS.h[k];wsave();renderVerlauf();window.scrollTo(0,y);return;}
 },true);
-setInterval(async()=>{const vv=document.getElementById("verlaufview");if(vv.hidden||document.hidden)return;if(await wload()){const y=window.scrollY;renderVerlauf();window.scrollTo(0,y);}},15000);
+
 let overviewMap=null;
 function route(){const id=location.hash.slice(1);const d=DAYS.find(x=>x.id===id);
  const ov=document.getElementById("overview"),dv=document.getElementById("dayview"),wv=document.getElementById("wahlview"),pv=document.getElementById("pruefview"),vv=document.getElementById("verlaufview");wv.hidden=true;pv.hidden=true;vv.hidden=true;
- if(id==="verlauf"){ov.hidden=true;dv.hidden=true;vv.hidden=false;renderVerlauf();window.scrollTo(0,0);wload().then(ch=>{if(ch)renderVerlauf();});return;}
+ if(id==="verlauf"){ov.hidden=true;dv.hidden=true;vv.hidden=false;renderVerlauf();window.scrollTo(0,0);return;}
  if(id==="pruefen"){ov.hidden=true;dv.hidden=true;pv.hidden=false;renderPruef();window.scrollTo(0,0);wload().then(()=>renderPruef());return;}
  if(id==="auswahl"){ov.hidden=true;dv.hidden=true;wv.hidden=false;renderWahl();window.scrollTo(0,0);wload().then(ch=>{if(ch||API)renderWahl();});return;}
  if(d){ov.hidden=true;dv.hidden=false;renderDay(d);window.scrollTo(0,0);}
