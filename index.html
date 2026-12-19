@@ -116,6 +116,35 @@
   .htab .fav{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:13px} .htab .fav.on{background:var(--orange);color:#fff;border-color:var(--orange)}
   .htab .fo{font-size:12px;color:var(--muted)}
   .todo li{margin:4px 0}
+  #vmap{height:360px;border-radius:14px;margin:10px 0 24px;border:1px solid var(--line)}
+  .vstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:8px 0 26px}
+  .vstat a{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+  .vstat .n{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--orange);font-weight:600}
+  .vstat .s{font-size:14px;margin-top:3px} .vstat .s.ok{color:#2b8a3e;font-weight:600} .vstat .s.open{color:var(--muted)}
+  .tl{position:relative;margin-left:14px;border-left:3px solid #f3c9a8;padding-left:26px}
+  .tl-day{position:relative;margin:0 0 22px}
+  .tl-day:before{content:"";position:absolute;left:-36px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--orange);border:3px solid #fff;box-shadow:0 0 0 2px var(--orange)}
+  .tl-day .dt{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--orange);font-weight:600}
+  .tl-day h3{margin:2px 0 4px;font-family:Fraunces,Georgia,serif;font-size:21px} .tl-day h3 a{color:inherit;text-decoration:none}
+  .tl-day .km{font-size:13px;color:var(--muted)} .tl-day ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+  .tl-day .bed{display:inline-block;margin-top:8px;font-size:13px;background:var(--blue-soft);color:var(--blue);border-radius:6px;padding:3px 9px}
+  .tl-stay{position:relative;margin:0 0 26px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;scroll-margin-top:70px}
+  .tl-stay:before{content:"🛏";position:absolute;left:-44px;top:12px;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--blue);font-size:15px}
+  .tl-stay h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:22px} .tl-stay .when{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .tl-stay .verdict{font-size:14px;border-radius:8px;padding:7px 11px;margin:8px 0 12px;background:#f1f3f5} .tl-stay .verdict.ok{background:#ebfbee;color:#2b8a3e} .tl-stay .verdict.split{background:var(--orange-soft)}
+  .vcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .vcard{border:2px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+  .vcard.mine{border-color:var(--orange)} .vcard.both{border-color:#2b8a3e;box-shadow:0 0 0 3px #d3f9d8}
+  .vcard .ph{aspect-ratio:16/10;background:#e9e4dc center/cover no-repeat;position:relative}
+  .vcard .ph .who{position:absolute;left:8px;top:8px;display:flex;gap:4px;margin:0;padding:0;background:none}
+  .vcard .ph .who span{background:rgba(0,0,0,.65);color:#fff;font-size:12px;border-radius:6px;padding:2px 7px}
+  .vcard .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .vcard h5{margin:0;font-family:Fraunces,Georgia,serif;font-size:17px} .vcard p{margin:0;font-size:13px;color:var(--muted)}
+  .vcard .price{font-weight:600;color:var(--orange);font-size:13px}
+  .vcard .act{margin-top:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .vcard .pick{border:1px solid var(--orange);background:#fff;color:var(--orange);font-weight:600;border-radius:8px;padding:6px 11px;cursor:pointer;font-size:13px}
+  .vcard.mine .pick{background:var(--orange);color:#fff}
+  .vcard .act a{font-size:13px}
   .grnote{font-size:12px;color:var(--muted);margin:8px 0 0}
   .eat li b{color:var(--ink)} .eat li .when{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--orange);font-weight:600}
   .stay{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line)}
@@ -241,12 +270,12 @@
       <span>ca. 1.150 km Auto</span>
       <span>2 Tulpengebiete · Keukenhof · 6 schöne Städte</span>
     </div>
-    <a class="wahl-cta" href="#pruefen">✓ Die fertige Reise gemeinsam prüfen →</a>
+    <a class="wahl-cta" href="#verlauf">Verlauf ansehen und Hotels auswählen →</a>
   </div>
 </header>
 
 <nav class="days"><div class="wrap">
-  <a href="#pruefen" class="hl">✓ Reise prüfen</a><a href="#auswahl">Auswahl</a><a href="#start">Übersicht</a><a href="#route">Route</a>
+  <a href="#verlauf" class="hl">Verlauf &amp; Hotels</a><a href="#pruefen">✓ Reise prüfen</a><a href="#auswahl">Auswahl</a><a href="#start">Übersicht</a><a href="#route">Route</a>
   <a href="#tag1">Tag 1</a><a href="#tag2">Tag 2</a><a href="#tag3">Tag 3</a><a href="#tag4">Tag 4</a>
   <a href="#tag5">Tag 5</a><a href="#tag6">Tag 6</a><a href="#tag7">Tag 7</a><a href="#tag8">Tag 8</a>
   <a href="#unterkunft">Airbnb?</a><a href="#praktisch">Gut zu wissen</a>
@@ -350,6 +379,7 @@
 <main id="dayview" class="wrap" hidden></main>
 <main id="wahlview" class="wrap" hidden></main>
 <main id="pruefview" class="wrap" hidden></main>
+<main id="verlaufview" class="wrap" hidden></main>
 <section id="bildnachweise" style="padding-top:10px"><div class="wrap">
   <h2 class="section-title" style="font-size:22px">Bildnachweise</h2>
   <p class="lead" style="font-size:13px">Alle Fotos stammen von Wikimedia Commons und stehen unter freien Lizenzen. Urheber und Lizenz je Bild:</p>
@@ -766,9 +796,46 @@ document.addEventListener("click",e=>{const pv=document.getElementById("pruefvie
 },true);
 document.addEventListener("input",e=>{const pv=document.getElementById("pruefview");if(pv.hidden||!ME)return;if(e.target.matches("textarea[data-pn]")){WS.pn[e.target.dataset.pn]=e.target.value;wsave();}if(e.target.id==="prg"){WS.pg=e.target.value;wsave();}});
 setInterval(async()=>{const pv=document.getElementById("pruefview");if(pv.hidden||document.hidden)return;if(document.activeElement&&document.activeElement.tagName==="TEXTAREA")return;if(await wload())renderPruef();},15000);
+
+// ===== Verlauf & Hotels =====
+const V_STAYS=[{k:"giethoorn",n:"Giethoorn",when:"Sa 1.5. – Mo 3.5. · 2 Nächte",after:"tag1",pt:"gie"},{k:"amsterdam",n:"Amsterdam",when:"Mo 3.5. – Di 4.5. · 1 Nacht",after:"tag3",pt:"ams"},{k:"haarlem",n:"Haarlem",when:"Di 4.5. – Do 6.5. · 2 Nächte",after:"tag4",pt:"haa"},{k:"utrecht",n:"Utrecht",when:"Do 6.5. – Sa 8.5. · 2 Nächte",after:"tag6",pt:"utr"}];
+let vmap=null;
+function vPicks(k){return PEOPLE.filter(p=>ALLV[p]&&(ALLV[p].h||{})[k]).map(p=>[p,ALLV[p].h[k]]);}
+function vVerdict(k){const ps=vPicks(k);if(!ps.length)return ["open","Noch keine Auswahl"];const names=[...new Set(ps.map(x=>x[1]))];
+ if(ps.length>=2&&names.length===1)return ["ok","✓ Beide wollen: "+names[0]];
+ if(ps.length===1)return ["open",ps[0][0]+" wählt "+ps[0][1]+" – "+PEOPLE.filter(p=>p!==ps[0][0]).join(", ")+" noch offen"];
+ return ["split","Noch uneinig: "+ps.map(x=>x[0]+" → "+x[1]).join(" · ")];}
+function vStay(st){const B=HOTELBASE[st.k];const [cls,txt]=vVerdict(st.k);
+ return `<div class="tl-stay" id="stay-${st.k}"><h3>Übernachten in ${st.n}</h3><div class="when">${st.when}</div><div class="verdict ${cls}">${txt}</div>
+ <div class="vcards">${B.list.map(x=>{const who=vPicks(st.k).filter(z=>z[1]===x.n).map(z=>z[0]);const mine=ME&&WS.h[st.k]===x.n;const both=who.length>=2;
+  return `<div class="vcard ${mine?"mine":""} ${both?"both":""}"><div class="ph" style="background-image:url('${/^https?:/.test(x.img)?x.img:SRC(x.img,800)}')">${who.length?`<div class="who">${who.map(w=>`<span>★ ${w}</span>`).join("")}</div>`:""}</div>
+  <div class="bd"><h5>${x.n}</h5><div class="rates">${RATES(x)}</div><div class="price">${x.p}</div><p>${x.d}</p>
+  <div class="act"><button class="pick" data-vb="${st.k}" data-vn="${esc(x.n)}">${mine?"★ Meine Wahl":"Auswählen"}</button><a href="${x.url}" target="_blank">Website →</a></div></div></div>`;}).join("")}</div></div>`;}
+function renderVerlauf(){ALL=[];const v=document.getElementById("verlaufview");
+ let h=`<div class="daynav"><a href="#start">← Übersicht</a><span></span></div>
+ <div class="who"><span>Wer wählt gerade?</span>${PEOPLE.map(p=>`<button class="chipbtn ${p===ME?"on":""}" data-vme="${p}">${p}</button>`).join("")}${API?`<span class="sync" id="wsync">${wsync}</span>`:`<span class="sync">Lokale Kopie – speichert nur auf diesem Gerät</span>`}</div>
+ ${ME?"":`<div class="whohint">Bitte zuerst oben euren Namen antippen – dann zählt die Hotelwahl für die richtige Person.</div>`}
+ <h1>Der Verlauf eurer Reise</h1><p class="lead">So läuft die Woche, wie sie jetzt geplant ist: acht Tage, vier Standorte. An jeder Übernachtung stehen die vorgeschlagenen Hotels. Jede Person wählt ihren Favoriten; sobald ihr beide dasselbe Hotel wählt, ist es grün markiert. Alles speichert automatisch.</p>
+ <div class="vstat">${V_STAYS.map(st=>{const [c,t]=vVerdict(st.k);return `<a href="#verlauf" data-vjump="${st.k}"><div class="n">${st.n} · ${st.when.split(" · ")[1]}</div><div class="s ${c}">${t}</div></a>`;}).join("")}</div>
+ <div id="vmap"></div><div class="tl">`;
+ DAYS.forEach((d,i)=>{h+=`<div class="tl-day"><div class="dt">${d.n} · ${d.date}</div><h3><a href="#${d.id}">${d.title}</a></h3><div class="km">${d.km||""}</div><ul>${d.stops.map(s=>`<li>${s.optional?"<i>optional:</i> ":""}${s.time?s.time+" – ":""}<b>${s.name}</b></li>`).join("")}</ul>${d.night?`<span class="bed">${d.night}</span>`:""}</div>`;
+  const st=V_STAYS.find(x=>x.after===d.id);if(st)h+=vStay(st);});
+ h+=`</div>`;v.innerHTML=h;
+ try{if(vmap)vmap.remove();vmap=L.map("vmap",{scrollWheelZoom:false});L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Karte © Esri"}).addTo(vmap);
+  const b=[];DAYS.forEach(d=>{const pts=d.route.map(k=>[P[k][0],P[k][1]]);pts.forEach(x=>b.push(x));L.polyline(pts,{color:"#e8590c",weight:4,opacity:.8}).addTo(vmap).bindTooltip(d.n+": "+d.title);});
+  V_STAYS.forEach((st,i)=>{const q=P[st.pt];L.marker([q[0],q[1]],{icon:L.divIcon({className:"",html:`<div style="background:#1d4e89;color:#fff;border-radius:50%;width:26px;height:26px;line-height:26px;text-align:center;font-weight:700;border:2px solid #fff">${i+1}</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(vmap).bindTooltip(st.n+" · "+st.when).on("click",()=>document.getElementById("stay-"+st.k).scrollIntoView({behavior:"smooth"}));});
+  vmap.fitBounds(b.filter(x=>x[1]>3.5),{padding:[20,20]});}catch(e){}
+}
+document.addEventListener("click",e=>{const vv=document.getElementById("verlaufview");if(vv.hidden||!vv.contains(e.target))return;
+ const me=e.target.closest("[data-vme]");if(me){wsetMe(me.dataset.vme);renderVerlauf();return;}
+ const j=e.target.closest("[data-vjump]");if(j){e.preventDefault();document.getElementById("stay-"+j.dataset.vjump).scrollIntoView({behavior:"smooth"});return;}
+ const b=e.target.closest("[data-vb]");if(b){if(!ME){alert("Bitte zuerst oben euren Namen antippen.");return;}const k=b.dataset.vb,y=window.scrollY;WS.h[k]=WS.h[k]===b.dataset.vn?undefined:b.dataset.vn;if(!WS.h[k])delete WS.h[k];wsave();renderVerlauf();window.scrollTo(0,y);return;}
+},true);
+setInterval(async()=>{const vv=document.getElementById("verlaufview");if(vv.hidden||document.hidden)return;if(await wload()){const y=window.scrollY;renderVerlauf();window.scrollTo(0,y);}},15000);
 let overviewMap=null;
 function route(){const id=location.hash.slice(1);const d=DAYS.find(x=>x.id===id);
- const ov=document.getElementById("overview"),dv=document.getElementById("dayview"),wv=document.getElementById("wahlview"),pv=document.getElementById("pruefview");wv.hidden=true;pv.hidden=true;
+ const ov=document.getElementById("overview"),dv=document.getElementById("dayview"),wv=document.getElementById("wahlview"),pv=document.getElementById("pruefview"),vv=document.getElementById("verlaufview");wv.hidden=true;pv.hidden=true;vv.hidden=true;
+ if(id==="verlauf"){ov.hidden=true;dv.hidden=true;vv.hidden=false;renderVerlauf();window.scrollTo(0,0);wload().then(ch=>{if(ch)renderVerlauf();});return;}
  if(id==="pruefen"){ov.hidden=true;dv.hidden=true;pv.hidden=false;renderPruef();window.scrollTo(0,0);wload().then(()=>renderPruef());return;}
  if(id==="auswahl"){ov.hidden=true;dv.hidden=true;wv.hidden=false;renderWahl();window.scrollTo(0,0);wload().then(ch=>{if(ch||API)renderWahl();});return;}
  if(d){ov.hidden=true;dv.hidden=false;renderDay(d);window.scrollTo(0,0);}
