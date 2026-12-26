@@ -274,7 +274,7 @@
 <header class="hero">
   <div class="wrap">
     <div class="kicker">Individueller Reiseführer · zu zweit mit dem Auto</div>
-    <h1>Holland in acht Tagen</h1>
+    <h1>Holland in sieben Tagen</h1>
     <p>Eine Runde von Göttingen aus: Tulpenfelder bis zum Horizont, der Hafen von Lemmer, Giethoorn am Abend, Holzdörfer in Waterland, ein Tag Amsterdam mit dem Zug, Keukenhof und die Felder bei Lisse – und dazwischen schöne Städte: Deventer, Edam, Leiden, Haarlem, Utrecht und zum Abschluss Antwerpen.</p>
     <div class="facts">
       <span>So 2. – Sa 8. Mai 2027</span>
@@ -294,7 +294,7 @@
 </div></nav>
 
 <section id="tage">
-<div class="wrap"><h2 class="section-title">Die acht Tage</h2><p class="lead">Jeder Tag hat eine eigene Seite mit allen Infos, Fotos, Restaurants und Hotels. Einfach eine Karte anklicken.</p><div class="cards" id="daycards"></div></div>
+<div class="wrap"><h2 class="section-title">Die sieben Tage</h2><p class="lead">Jeder Tag hat eine eigene Seite mit allen Infos, Fotos, Restaurants und Hotels. Einfach eine Karte anklicken.</p><div class="cards" id="daycards"></div></div>
 </section>
 <section id="route">
   <div class="wrap">
@@ -500,7 +500,7 @@ const DAYS = [
    stops:[
     { name:"Bahnhof Antwerpen-Centraal", time:"ca. 9 – 10 Uhr", img:["an-5","an-6","an-5"],
       todo:["Einer der schönsten Bahnhöfe der Welt, mit Kuppelhalle und Marmor","Davor der Koningin Astridplein"] },
-    { optional:true, name:"Zurenborg", time:"ca. 10 – 11:30 Uhr", img:["an-7","an-7","an-7"],
+    { optional:true, name:"Zurenborg", time:"ca. 10 – 11:30 Uhr", img:["an-7","an-7b","an-7"],
       todo:["Die Cogels-Osylei: eine ganze Straße voller Jugendstil- und Belle-Époque-Häuser","Ruhiges Wohnviertel, kaum Touristen"],
       tip:"Liegt etwa zehn Minuten südöstlich vom Bahnhof." },
     { name:"Eindhoven: Strijp-S", time:"ca. 12:30 – 14:30 Uhr", img:["ei-1","ei-1","ei-1"],
@@ -623,10 +623,10 @@ const gmaps = keys => "https://www.google.com/maps/dir/" + keys.map(k => encodeU
 
 
 
-try{window.CREDITS=window.CREDITS||{};window.CREDITS.antwerpen=[["an-1","0 Antwerpen - Grote Markt (1).jpg","Jean-Pol GRANDMONT"],["an-2","Brabo Fountain and Antwerpen Cathedral.jpg",""],["an-3","0 Het Steen - Antwerpen (1).JPG","Jean-Pol GRANDMONT"],["an-4","Het Antwerpse Steen vanaf de Linkeroever.jpg",""],["an-5","Antwerp Central Station full size.jpg","Laurent-Jonathan Meyvaert"],["an-6","AntwerpCS May 2012.jpg","Jahoe"],["an-7","Antwerpen Cogels-Osylei 1 - 149585 - onroerenderfgoed.jpg","Onroerend Erfgoed"],["an-8","0 Antwerp town hall (1).JPG","Jean-Pol GRANDMONT"],["ei-1","Bomen op het dak in Strijp-S in Eindhoven (48023562136).jpg",""]].map(([f,t,a])=>({file:f+".jpg",title:t,author:a||"siehe Commons",license:"siehe Commons",page:"https://commons.wikimedia.org/wiki/File:"+t.replace(/ /g,"_"),remote:true}));}catch(e){}
+try{window.CREDITS=window.CREDITS||{};window.CREDITS.antwerpen=[["an-1","0 Antwerpen - Grote Markt (1).jpg","Jean-Pol GRANDMONT"],["an-2","Brabo Fountain and Antwerpen Cathedral.jpg",""],["an-3","0 Het Steen - Antwerpen (1).JPG","Jean-Pol GRANDMONT"],["an-4","Het Antwerpse Steen vanaf de Linkeroever.jpg",""],["an-5","Antwerp Central Station full size.jpg","Laurent-Jonathan Meyvaert"],["an-6","AntwerpCS May 2012.jpg","Jahoe"],["an-7","Antwerpen Cogels-Osylei 1 - 149585 - onroerenderfgoed.jpg","Onroerend Erfgoed",500],["an-7b","Antwerpen Cogels-Osylei 1 - 156396 - onroerenderfgoed.jpg","Onroerend Erfgoed",480],["an-8","0 Antwerp town hall (1).JPG","Jean-Pol GRANDMONT"],["ei-1","Bomen op het dak in Strijp-S in Eindhoven (48023562136).jpg",""]].map(([f,t,a,mw])=>({file:f+".jpg",title:t,author:a||"siehe Commons",license:"siehe Commons",page:"https://commons.wikimedia.org/wiki/File:"+t.replace(/ /g,"_"),remote:true,maxw:mw}));}catch(e){}
 const CR={}; try{ Object.values(window.CREDITS||{}).forEach(arr=>arr.forEach(c=>CR[c.file.replace(/\.jpg$/,"")]=c)); }catch(e){}
 const LOCAL=location.protocol==="file:";
-const SRC=(k,w)=>{const c=CR[k];if((LOCAL&&!(c&&c.remote))||!c||!c.title)return "img/"+k+".jpg";return "https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(c.title.replace(/ /g,"_"))+"?width="+(w||1000);};
+const SRC=(k,w)=>{const c=CR[k];if((LOCAL&&!(c&&c.remote))||!c||!c.title)return "img/"+k+".jpg";return "https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(c.title.replace(/ /g,"_"))+"?width="+Math.min(w||1000,c.maxw||99999);};
 let ALL=[];
 function imgTag(src){ALL.push(src);return `<img src="${SRC(src,800)}" loading="lazy" data-i="${ALL.length-1}" alt="">`;}
 const firstImg=d=>{const s=d.stops.find(s=>!s.optional)||d.stops[0];return s.img[0];};
