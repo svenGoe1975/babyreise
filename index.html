@@ -302,7 +302,7 @@
     <p class="lead">Ihr startet mit den Tulpen der Noordoostpolder, weil sie dort am längsten blühen. Über Lemmer geht es am ersten Abend nach Giethoorn, am nächsten Tag über Edam und Waterland nach Amsterdam. Von Haarlem aus fahrt ihr zum Keukenhof und nach Leiden. Dann eine Nacht in Utrecht und zum Abschluss eine Nacht in Antwerpen. Auf dem Heimweg esst ihr in Eindhoven zu Mittag.</p>
     <div id="map"></div>
     <div class="bases">
-      <div class="base"><div class="n">Standort 1 · 1 Nacht</div><h3>Giethoorn</h3><p>So. Unterwegs Deventer, die Tulpenfelder der Noordoostpolder und Lemmer. Montag früh wer mag noch mit dem Flüsterboot raus.</p></div>
+      <div class="base"><div class="n">Standort 1 · 1 Nacht</div><h3>Giethoorn</h3><p>So. Unterwegs Deventer, die Tulpenfelder der Noordoostpolder und Lemmer. Montag nach dem Frühstück weiter.</p></div>
       <div class="base"><div class="n">Standort 2 · 1 Nacht</div><h3>Amsterdam</h3><p>Mo. Ankunft über Edam und Broek in Waterland, abends Jordaan. Dienstag ganzer Tag in der Stadt.</p></div>
       <div class="base"><div class="n">Standort 3 · 2 Nächte</div><h3>Haarlem</h3><p>Di + Mi. Keukenhof früh am Morgen, Felder bei Lisse, Nachmittag in Leiden.</p></div>
       <div class="base"><div class="n">Standort 4 · 1 Nacht</div><h3>Utrecht</h3><p>Do. Unterwegs Haarlem und Naarden, abends an der Oudegracht. Freitagmorgen Domturm und Altstadt.</p></div>
@@ -370,7 +370,7 @@
         <h3>Was ihr vorbuchen solltet</h3>
         <ul>
           <li>Keukenhof (erstes Zeitfenster, Mi 5.5.)</li>
-          <li>Flüsterboot in Giethoorn für Mo 3.5. früh, falls ihr es machen wollt</li><li>Tisch bei Kaatje bij de Sluis, falls ihr euch das gönnen wollt</li><li>Abendessen bei Moeders in Amsterdam (Mo 3.5.), Ratatouille in Haarlem (Mi 5.5.) und Chicon in Antwerpen (Fr 7.5.)</li><li>Domturm-Führung in Utrecht (Fr 7.5. vormittags)</li><li>Auto kostenlos für die Umweltzone Antwerpen registrieren (Pflicht für deutsche Kennzeichen)</li>
+          <li>Tisch bei Kaatje bij de Sluis, falls ihr euch das gönnen wollt</li><li>Abendessen bei Moeders in Amsterdam (Mo 3.5.), Ratatouille in Haarlem (Mi 5.5.) und Chicon in Antwerpen (Fr 7.5.)</li><li>Domturm-Führung in Utrecht (Fr 7.5. vormittags)</li><li>Auto kostenlos für die Umweltzone Antwerpen registrieren (Pflicht für deutsche Kennzeichen)</li>
           <li>Unterkünfte, so bald wie möglich</li>
         </ul>
       </div>
@@ -438,11 +438,8 @@ const DAYS = [
    ]},
  { id:"tag2", n:"Tag 2", date:"Montag, 3. Mai", title:"Über Edam und Waterland nach Amsterdam",
    km:"Giethoorn → Edam ca. 120 km (1 h 30) · → Broek in Waterland ca. 15 km · → Amsterdam ca. 15 km", night:"Nacht 3 in Amsterdam",
-   route:["gie","edam","broek","ams"], cities:["giethoorn","edam","broek","amsterdam"], rest:"Nach dem Einchecken bleibt Zeit für eine Pause im Hotel, bevor ihr abends in den Jordaan geht.",
+   route:["gie","edam","broek","ams"], cities:["edam","broek","amsterdam"], rest:"Nach dem Einchecken bleibt Zeit für eine Pause im Hotel, bevor ihr abends in den Jordaan geht.",
    stops:[
-    { optional:true, name:"Giethoorn am Morgen", time:"ca. 8 – 10 Uhr", img:["a-d8s2-0","giethoorn-01","a-d8s2-2"],
-      todo:["Eine Stunde im Flüsterboot durch die Kanäle, bevor die Tagesgäste kommen","Oder zu Fuß über die Holzbrücken am Dorfkanal","Danach Frühstück am Wasser"],
-      tip:"Ab etwa 11 Uhr wird es im Dorf voll. Wer nicht früh aufstehen mag, lässt das Boot weg und fährt nach dem Frühstück direkt los." },
     { name:"Edam", time:"ca. 11:30 – 13:30 Uhr", img:["w-edam-00","w-edam-01","x-edam-1-0"],
       todo:["Das ruhige Gegenstück zu Volendam: Grachten, Zugbrücken und alte Häuser","Die Kaaswaag, das Käse-Waagehaus von 1778, und der Speeltoren","Mittagessen im Ort, danach eine Runde an den Grachten"],
       tip:"Volendam liegt nebenan, ist aber sehr touristisch. Edam ist die schönere Wahl." },
@@ -548,9 +545,8 @@ tag1:{story:`Ihr startet am Sonntag gegen 8 Uhr in Göttingen und seid nach gut 
       {t:"Abend in Lemmer",n:"Brasserie No.14",d:"Brasserie im Ortskern mit Terrasse, große Karte.",q:"Brasserie No.14 Lemmer",r:4.4,c:2206},
       {t:"Abend in Lemmer",n:"De Eerste Aanleg",d:"Eetcafé am Wasser etwas außerhalb, sonntags 12–22 Uhr. Nur Debitkarten, keine Kreditkarten.",q:"Eetcafe De Eerste Aanleg Lemmer",r:4.5,c:681}],
  hotels:"giethoorn"},
-tag2:{story:`Wer mag, fährt vor dem Frühstück eine Stunde im Flüsterboot durch Giethoorn, solange es still ist. Danach geht es über Flevoland nach Edam. Dort esst ihr zu Mittag und lauft eine Runde an den Grachten. Am Nachmittag macht ihr Halt in Broek in Waterland, einem Dorf aus Holzhäusern direkt vor Amsterdam. Dann geht es in die Stadt. Nach dem Einchecken spaziert ihr abends in den Jordaan, esst dort und trinkt danach ein Bier in einem braunen Café.`,
- eat:[{t:"Frühstück in Giethoorn",n:"Grand Café Henri Willig",d:"Café am Kanal, täglich ab 9 Uhr.",q:"Grand Cafe Henri Willig Giethoorn",r:4.6,c:342},
-      {t:"Mittag",n:"De Fortuna",d:"Hotel-Restaurant in einem Haus aus dem 17. Jahrhundert mitten in Edam, auch montags ab 10 Uhr. Die Karte wechselt alle sechs bis acht Wochen.",q:"Restaurant De Fortuna Edam",r:4.5,c:1036},
+tag2:{story:`Nach dem Frühstück verlasst ihr Giethoorn und fahrt über Flevoland nach Edam. Dort esst ihr zu Mittag und lauft eine Runde an den Grachten. Am Nachmittag macht ihr Halt in Broek in Waterland, einem Dorf aus Holzhäusern direkt vor Amsterdam. Dann geht es in die Stadt. Nach dem Einchecken spaziert ihr abends in den Jordaan, esst dort und trinkt danach ein Bier in einem braunen Café.`,
+ eat:[{t:"Mittag",n:"De Fortuna",d:"Hotel-Restaurant in einem Haus aus dem 17. Jahrhundert mitten in Edam, auch montags ab 10 Uhr. Die Karte wechselt alle sechs bis acht Wochen.",q:"Restaurant De Fortuna Edam",r:4.5,c:1036},
       {t:"Hinweis",n:"Broek in Waterland am Montag",d:"Die Cafés im Dorf (Het Broeker Huis, De Witte Swaen) haben montags zu. Kaffee und Kuchen also schon in Edam einplanen.",q:"Broek in Waterland"},
       {t:"Abend",n:"Moeders",d:"Holländische Hausmannskost an der Rozengracht, am Rand des Jordaan. An den Wänden hängen Fotos von Müttern der Gäste. Täglich ab 17 Uhr, auch montags. Reservieren.",q:"Moeders Rozengracht Amsterdam",r:4.5,c:6062},
       {t:"Abend",n:"Winkel 43",d:"Eckcafé am Noordermarkt, berühmt für seinen Apfelkuchen. Abends einfache Küche.",q:"Winkel 43 Amsterdam",r:4.5,c:17120},
@@ -859,9 +855,9 @@ document.addEventListener("click",e=>{const vv=document.getElementById("verlaufv
 const PLAN=[
  {base:"Giethoorn",nights:1,days:[
   ["Tag 1","So 2.5.","<b>Göttingen → Deventer</b> (Mittag am Brink) → <b>Tulpenfelder Noordoostpolder</b> → <b>Lemmer</b> (Hafen, Woudagemaal, Abendessen) → Giethoorn","ca. 445 km"]],
-  note:"Giethoorn bekommt nur den Abend und optional den Montagmorgen. Wer das Flüsterboot will, fährt am Montag gegen 8 Uhr, bevor die Tagesgäste kommen."},
+  note:"Nur zum Übernachten: Ankunft am Abend, am Montag nach dem Frühstück weiter."},
  {base:"Amsterdam",nights:1,days:[
-  ["Tag 2","Mo 3.5.","<span class=\"opt\">optional Flüsterboot in Giethoorn</span> · <b>Edam</b> (Grachten, Käsewaage) · <b>Broek in Waterland</b> (Holzhäuser; Cafés montags zu) · abends <b>Jordaan</b>","ca. 150 km"]],
+  ["Tag 2","Mo 3.5.","<b>Edam</b> (Grachten, Käsewaage) · <b>Broek in Waterland</b> (Holzhäuser; Cafés montags zu) · abends <b>Jordaan</b>","ca. 150 km"]],
   note:"Eine Nacht reicht: Am Tag 3 seid ihr noch bis zum frühen Abend in Amsterdam."},
  {base:"Haarlem",nights:2,days:[
   ["Tag 3","Di 4.5.","<b>Amsterdam</b> ganzer Tag: De Pijp, Grachten vom Boot, Fähre nach Noord · abends nach Haarlem · 20 Uhr Dodenherdenking","ca. 25 km"],
