@@ -155,13 +155,16 @@
   .pl-row.full{background:#fffaf3} .pl-row.full .d:after{content:"ganzer Tag vor Ort";display:block;font-size:11px;font-weight:600;color:var(--orange);margin-top:2px}
   .pl-note{padding:10px 16px;border-top:1px dashed var(--line);font-size:13px;line-height:1.5}
   .pl-note b{color:var(--orange)}
-  .ho-row{display:grid;grid-template-columns:1fr 1fr 70px 96px;gap:12px;padding:10px 16px;border-top:1px solid var(--line);font-size:14px;align-items:start;color:inherit;text-decoration:none}
-  .ho-row:hover{background:#f7f9fc} .ho-row small{display:block;font-size:12px;color:var(--muted);font-weight:400}
-  .ho-n{font-weight:600} .ho-n em{font-style:normal;font-size:11px;font-weight:600;color:var(--orange);margin-left:4px}
-  .ho-park{font-size:13px} .ho-s{font-weight:600;text-align:center} .ho-p{font-weight:700;text-align:right;color:var(--blue)}
-  .ho-sub{padding:8px 16px 4px;border-top:1px solid var(--line);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-  .pl-note.small{font-size:12.5px;color:var(--muted)} .pl-note.small a{color:var(--blue)}
-  @media(max-width:600px){.ho-row{grid-template-columns:1fr auto}.ho-park{grid-column:1}.ho-s{text-align:right}.ho-p{grid-column:2;grid-row:1}}
+  .ho-hd{display:grid;grid-template-columns:1fr 92px 92px 96px;gap:12px;padding:6px 16px;border-top:1px solid var(--line);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .ho-hd span:nth-child(n+2){text-align:right} .ho-hd span:nth-child(3){text-align:center}
+  .ho-row{display:grid;grid-template-columns:1fr 92px 92px 96px;gap:4px 12px;padding:11px 16px;border-top:1px solid var(--line);font-size:14px;align-items:start;color:inherit;text-decoration:none}
+  .ho-row:hover{background:#f7f9fc} .ho-row.tip{background:#fffaf3} .ho-row small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+  .ho-n{font-weight:600} .ho-n em{font-style:normal;font-size:11px;font-weight:700;color:var(--orange);margin-left:4px}
+  .ho-km{text-align:right;font-weight:600} .ho-s{font-weight:600;text-align:center} .ho-p{font-weight:700;text-align:right;color:var(--blue)}
+  .ho-x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12.5px;color:#444;line-height:1.45}
+  .ho-x .g{color:#2f6b3a} .ho-x .k{color:#9a4a1c}
+  .pl-note.small{font-size:12.5px;color:var(--muted)}
+  @media(max-width:600px){.ho-hd{display:none}.ho-row{grid-template-columns:1fr auto}.ho-km{grid-column:1;grid-row:2;text-align:left;font-weight:400;font-size:13px;color:var(--muted)}.ho-km:before{content:"Entfernung: "}.ho-s{grid-column:2;grid-row:2;text-align:right}.ho-p{grid-column:2;grid-row:1}.ho-x{flex-direction:column}}
   .pl-home{padding:10px 16px;font-size:14px;color:var(--muted)}
   @media(max-width:600px){.pl-row{grid-template-columns:70px 1fr}.pl-row .km{grid-column:2;text-align:left}}
   .grnote{font-size:12px;color:var(--muted);margin:8px 0 0}
@@ -887,64 +890,83 @@ function renderPlan(){ALL=[];const v=document.getElementById("planview");
 // ---- Hotels: Verfügbarkeit & Preise (Booking/Airbnb, Stand 26.12.2026) ----
 const BK=(u,ci,co)=>u+"?checkin="+ci+"&checkout="+co+"&group_adults=2&no_rooms=1&group_children=0";
 const AB=(id,ci,co)=>"https://www.airbnb.de/rooms/"+id+"?check_in="+ci+"&check_out="+co+"&adults=2";
+const BKU=s=>"https://www.booking.com/hotel/"+s+".de.html";
+// e: n Name, t Art, o Ort, km zur Mitte, p Preis gesamt, s Bewertung, c Anzahl, a Airbnb-ID (sonst b Booking-Slug), pk Parken, g gut, k Kritik, tip
 const HOT=[
- {base:"Giethoorn",when:"So 2.5. → Mo 3.5.",n:1,ci:"2027-05-02",co:"2027-05-03",
-  tip:"<b>Tipp:</b> d’Olde Smidse liegt mitten in Giethoorn, Frühstück inklusive. Wer sparen will, schläft in Steenwijk (10 Min. Auto) für rund 110–125 €.",
+ {base:"Giethoorn",when:"So 2.5. → Mo 3.5.",n:1,ci:"2027-05-02",co:"2027-05-03",ref:"Dorfmitte Giethoorn",
+  tip:"<b>Tipp:</b> B&B de Zilverreiger – kaum ein Gast, der das Frühstück nicht lobt, 6 km vor Giethoorn. Wer abends zu Fuß durchs Dorf will, nimmt d’Olde Smidse.",
   list:[
-  {n:"Hotel B&B d’Olde Smidse",p:159,s:"8,8",ort:"Giethoorn, 600 m vom Zentrum",park:"kostenloser Privatparkplatz",x:"Frühstück inklusive, kostenlos stornierbar",u:"https://www.booking.com/hotel/nl/b-amp-b-d-39-olde-smidse.de.html",v:1},
-  {n:"Tinyhouse Giethoorn",p:105,s:"9,0",ort:"5,5 km außerhalb",park:"kostenloser Privatparkplatz",x:"kleines Chalet, 18 m²",u:"https://www.booking.com/hotel/nl/tinyhouse-giethoorn.de.html"},
-  {n:"MyHotel Steenwijk",p:108,s:"8,6",ort:"Steenwijk, 9 km",park:"kostenloser Privatparkplatz",x:"",u:"https://www.booking.com/hotel/nl/myhotelsteenwijk-steenwijk.de.html"},
-  {n:"Gasthuis Het Monument",p:117,s:"9,0",ort:"Steenwijk, 7,5 km",park:"kostenlos",x:"",u:"https://www.booking.com/hotel/nl/gasthuis-het-monument.de.html"},
-  {n:"B&B De Stadssingel",p:126,s:"9,4",ort:"Steenwijk, 7,5 km",park:"kostenloser großer Parkplatz 50 m entfernt",x:"",u:"https://www.booking.com/hotel/nl/b-amp-b-de-stadssingel.de.html"}],
-  gone:"Hotel de Harmonie: auf Booking keine Zimmer frei. Kaatje bij de Sluis: nicht auf Booking."},
- {base:"Haarlem",when:"Mo 3.5. → Do 6.5.",n:3,ci:"2027-05-03",co:"2027-05-06",
-  tip:"<b>Tipp:</b> B&B De Ranck (9,6, Parken frei vor der Tür) oder als Airbnb die Green Lodge in Heemstede. Beide liegen außerhalb der Altstadt, das Auto steht drei Nächte sicher. Nach Amsterdam fahrt ihr ab Haarlem oder Heemstede mit dem Zug.",
+  {n:"B&B de Zilverreiger",t:"B&B",o:"Belt-Schutsloot",km:"5,7",p:153,s:"9,3",c:239,b:"nl/b-amp-b-de-zilverreiger",pk:"kostenlos am Haus",g:"Frühstück wird fast in jeder Bewertung hervorgehoben; Gastgeber herzlich, sehr sauber",k:"WLAN schwach (5,8), kein Fernseher",tip:1},
+  {n:"Hotel B&B d’Olde Smidse",t:"Hotel",o:"Giethoorn",km:"0,6",p:159,s:"8,8",c:863,b:"nl/b-amp-b-d-39-olde-smidse",pk:"kostenlos am Hotel",g:"zu Fuß zum Kanal und zu den Restaurants; gutes Frühstück, freundliches Personal",k:"liegt an der Straße, Türen fallen laut zu"},
+  {n:"Hotel-Restaurant Geertien",t:"Hotel",o:"Blokzijl",km:"6,2",p:124,s:"8,8",c:588,b:"nl/geertien",pk:"kostenlos am Hotel",g:"direkt an einer Gracht, Restaurantgarten am Wasser, Boote vor dem Fenster",k:"Zimmer schlecht zu lüften, weiche Matratzen, abends Mücken"},
+  {n:"B&B De Stadssingel",t:"B&B",o:"Steenwijk",km:"7,5",p:126,s:"9,4",c:194,b:"nl/b-amp-b-de-stadssingel",pk:"großer Gratisparkplatz 50 m",g:"liebevoll geführt, Frühstück am Tisch serviert, sehr sauber",k:"Einchecken nur 16–18 Uhr"},
+  {n:"TuksandDuts",t:"Gästezimmer",o:"Meppel",km:"7,8",p:122,s:"9,6",c:47,b:"nl/tuksanddutsmeppel",pk:"kostenlos am Haus",g:"sehr sauber, Klimaanlage, Snacks und Getränke inklusive",k:"kein Kleiderschrank, Dusche mit wenig Druck"},
+  {n:"Yep! Slapen bij de Sluis",t:"Pension",o:"Blokzijl",km:"8",p:122,s:"8,6",c:245,b:"nl/yep-slapen-bij-de-sluis-blokzijl",pk:"kostenlos",g:"an der Schleuse mit Blick in den Hafen, Restaurants rundum",k:"Fernseher nur mit Streaming-Apps"},
+  {n:"Gasthuis Het Monument",t:"Ferienwohnung",o:"Steenwijk",km:"7,5",p:117,s:"9,0",c:151,b:"nl/gasthuis-het-monument",pk:"kostenlos",g:"viel Charme, herzlicher Gastgeber mit Willkommensgruß",k:"nachts Lärm von Kneipen in der Straße; Bad offen zum Raum"},
+  {n:"MyHotel Steenwijk",t:"Hotel",o:"Steenwijk",km:"9",p:108,s:"8,6",c:1298,b:"nl/myhotelsteenwijk-steenwijk",pk:"kostenlos am Hotel",g:"modern, Klimaanlage, gutes Frühstück, direkt an der Autobahn",k:"Blick auf die Autobahnauffahrt, kein Kühlschrank"},
+  {n:"Tinyhouse Giethoorn",t:"Tiny House",o:"Giethoorn",km:"5,5",p:105,s:"9,0",c:106,b:"nl/tinyhouse-giethoorn",pk:"kostenlos am Haus",g:"gemütlich, ruhig, Sitzplatz draußen",k:"steht auf einem Campingplatz: Toilette und Dusche im Sanitärgebäude; Bett schmal für zwei"},
+  {n:"Übernachtung auf einem Boot",t:"Boot",o:"Giethoorn",km:"ca. 2",p:150,s:"★ 4,86",c:21,a:"1509438984248757806",pk:"kostenlos am Platz",g:"Boot liegt fest auf einem ruhigen Campingplatz, gute Betten",k:"erst 21 Bewertungen"},
+  {n:"Finnische Blockhütte",t:"Blockhütte",o:"Wanneperveen",km:"ca. 5",p:130,s:"★ 4,75",c:48,a:"1329682621653301257",pk:"kostenlos am Haus",g:"reichhaltiges Frühstück von der Gastgeberfamilie",k:"Sauberkeit mit 4,6 schwächster Wert"},
+  {n:"De Scheve Deur",t:"Ferienhaus",o:"Vollenhove",km:"ca. 11",p:148,s:"★ 4,91",c:118,a:"595484410943071638",pk:"kostenlos am Haus",g:"Retro-Häuschen mit viel Atmosphäre, Frühstück, weiche Betten",k:"–"}],
+  gone:"De Harmonie: keine Zimmer frei."},
+ {base:"Haarlem",when:"Mo 3.5. → Do 6.5.",n:3,ci:"2027-05-03",co:"2027-05-06",ref:"Grote Markt",
+  tip:"<b>Tipp:</b> B&B De Ranck (9,6) mit kostenlosem Parkplatz am Haus, oder die Green Lodge in Heemstede (Airbnb, ganzes Häuschen), ein paar Minuten vom Bahnhof. Ab Haarlem oder Heemstede fahrt ihr mit dem Zug nach Amsterdam.",
   list:[
-  {n:"B&B De Ranck",p:477,s:"9,6",ort:"Haarlem, 1,8 km vom Zentrum",park:"kostenlos an der Unterkunft (Straße)",x:"Frühstück möglich",u:"https://www.booking.com/hotel/nl/b-amp-b-muntstraat.de.html"},
-  {n:"ibis Styles Haarlem City",p:428,s:"8,1",ort:"Haarlem, 2 km",park:"Parkplätze am Hotel, Preis vor Ort",x:"günstigstes Hotel",u:"https://www.booking.com/hotel/nl/ibis-styles-haarlem-city.de.html"},
-  {n:"Hotel Bloemendaal",p:576,s:"8,3",ort:"Bloemendaal, Nachbarort mit Bahnhof",park:"kostenlos an der Straße",x:"",u:"https://www.booking.com/hotel/nl/bloemendaal.de.html",v:1},
-  {n:"Van der Valk Hotel Haarlem",p:598,s:"8,8",ort:"Haarlem, 1,6 km",park:"kostenlose Parkplätze am Hotel",x:"",u:"https://www.booking.com/hotel/nl/haarlem.de.html"}],
-  air:[
-  {n:"„The Green Lodge“ (Chalet)",id:"35160208",p:440,s:"4,83 (258)",ort:"Heemstede, Nachbarort mit Bahnhof"},
-  {n:"Suite 333",id:"1794803552618286936",p:411,s:"4,88 (8)",ort:"Bentveld, zwischen Haarlem und Zandvoort"},
-  {n:"Studio Anna",id:"31167811",p:499,s:"4,85 (454)",ort:"Santpoort-Zuid, Nachbarort mit Bahnhof"},
-  {n:"Tiny House am Wasser",id:"47021651",p:516,s:"4,97 (117)",ort:"Heemstede"},
-  {n:"Studio im Gästehaus, 40 m²",id:"918915554469419184",p:535,s:"4,97 (72)",ort:"Haarlem"},
-  {n:"Blockhütte bei den Blumenfeldern",id:"17585694",p:339,s:"4,94 (207)",ort:"Zwaanshoek, Richtung Keukenhof, ohne Bahn"}],
-  airnote:"Alle Airbnbs: ganze Unterkunft, Filter „kostenloser Parkplatz“, kostenlos stornierbar.",
-  central:[["Brasss Hotel Suites",702,"Parken 30 € pro Nacht","https://www.booking.com/hotel/nl/lambermon-s-suites.de.html"],["Hotel 1635",753,"Parkhaus","https://www.booking.com/hotel/nl/maf-haarlem.de.html"],["Boutiquehotel Staats",868,"Parken offen","https://www.booking.com/hotel/nl/boutiquehotel-staats.de.html"]]},
- {base:"Utrecht",when:"Do 6.5. → Fr 7.5.",n:1,ci:"2027-05-06",co:"2027-05-07",
-  tip:"<b>Tipp:</b> Hotel Mitland – günstig, gut bewertet, mit eigenem Parkplatz. Ins Zentrum sind es knapp 2 km. Achtung: Himmelfahrt, früh buchen.",
+  {n:"B&B De Ranck",t:"B&B",o:"Haarlem",km:"1,8",p:477,s:"9,6",c:61,b:"nl/b-amp-b-muntstraat",pk:"kostenlos in Hausnähe",g:"herzliche Gastgeber Nora und Klaas, Frühstück, gute Tipps für die Umgebung",k:"etwas hellhörig, steile enge Treppe",tip:1},
+  {n:"„The Green Lodge“",t:"Chalet",o:"Heemstede",km:"ca. 5",p:440,s:"★ 4,83",c:258,a:"35160208",pk:"kostenlos am Haus",g:"ruhig, Räder leihbar, wenige Minuten zum Bahnhof (Haarlem, Amsterdam)",k:"Lage mit 4,6 schwächster Wert",tip:1},
+  {n:"Studio im Gästehaus, 40 m²",t:"Studio",o:"Haarlem",km:"ca. 0,5",p:535,s:"★ 4,97",c:72,a:"918915554469419184",pk:"kostenlos",g:"geräumig, sehr sauber, zu Fuß in die Altstadt",k:"–"},
+  {n:"Tiny House am Wasser",t:"Tiny House",o:"Heemstede",km:"ca. 5",p:516,s:"★ 4,97",c:117,a:"47021651",pk:"kostenlos",g:"Bootshaus direkt am Wasser mit privatem Garten",k:"–"},
+  {n:"Studio Anna",t:"Studio",o:"Santpoort-Zuid",km:"ca. 4",p:499,s:"★ 4,85",c:454,a:"31167811",pk:"kostenlos",g:"idyllisch zwischen Wald und Dünen, Gastgeber Nicole und Jaap",k:"–"},
+  {n:"Suite 333",t:"Suite",o:"Bentveld",km:"ca. 5",p:411,s:"★ 4,88",c:8,a:"1794803552618286936",pk:"kostenlos",g:"großes Bad mit Wanne, Bus nach Haarlem und Zandvoort",k:"erst 8 Bewertungen"},
+  {n:"Blockhütte bei den Blumenfeldern",t:"Blockhütte",o:"Zwaanshoek",km:"ca. 8",p:339,s:"★ 4,94",c:207,a:"17585694",pk:"kostenlos am Haus",g:"ruhig im Grünen, Richtung Keukenhof; günstigste Option",k:"nach Amsterdam erst mit dem Auto zum Bahnhof"},
+  {n:"Jabaki Red Studio",t:"Studio",o:"Hoofddorp",km:"9",p:297,s:"9,2",c:137,b:"nl/jabaki-red-studio",pk:"kostenlos vor dem Haus",g:"klein, aber liebevoll eingerichtet, Terrasse",k:"nur 18 m², nahe Flughafen Schiphol"},
+  {n:"B&B Hoofddorp",t:"B&B",o:"Hoofddorp",km:"8,8",p:381,s:"9,8",c:122,b:"nl/b-amp-b-hoofddorp",pk:"widersprüchlich – vorher fragen",g:"neu und geschmackvoll eingerichtet, sehr bemühte Gastgeber",k:"keine Kritik in den Bewertungen"},
+  {n:"Studio Noordzee",t:"Studio",o:"Zandvoort",km:"6,6",p:391,s:"9,0",c:49,b:"nl/studio-noordzee",pk:"an der Straße, laut einem Gast schwierig",g:"sauber, sehr freundliche Gastgeber, nah am Strand",k:"hellhörig"},
+  {n:"Van der Valk Hotel Haarlem",t:"Hotel",o:"Haarlem",km:"1,6",p:598,s:"8,8",c:1924,b:"nl/haarlem",pk:"kostenlos am Hotel",g:"Kaffee-Lounge, gutes Frühstück, schnell an der Autobahn",k:"rund 25 Min. zu Fuß in die Stadt, Baustellen ringsum"},
+  {n:"Boutique Hotel ’t Vosje",t:"Hotel",o:"Haarlem",km:"2,1",p:656,s:"8,8",c:656,b:"nl/het-vosje-haarlem",pk:"kostenlos vor dem Hotel",g:"große Zimmer, sehr gute Betten",k:"stark befahrene Straße, morgens laut"},
+  {n:"ibis Styles Haarlem City",t:"Hotel",o:"Haarlem",km:"2",p:428,s:"8,1",c:2665,b:"nl/ibis-styles-haarlem-city",pk:"kostenpflichtig, nur 32 Plätze",g:"sauber, Bahnhof Bloemendaal zu Fuß",k:"an einer großen Kreuzung; Zimmer zur Straße laut"}]},
+ {base:"Utrecht",when:"Do 6.5. → Fr 7.5.",n:1,ci:"2027-05-06",co:"2027-05-07",ref:"Domturm",
+  tip:"<b>Tipp:</b> die Blockhütte „Im Garten“ (Airbnb, 666 Bewertungen, fast alle mit 5 Sternen) mit Parkplatz auf dem Grundstück. Oder das B&B Château BoBo, näher an der Stadt. Achtung: Himmelfahrt, früh buchen.",
   list:[
-  {n:"Hotel Mitland",p:154,s:"8,6",ort:"1,8 km vom Zentrum, am See",park:"Parkplätze am Hotel",x:"",u:"https://www.booking.com/hotel/nl/mitland.de.html"},
-  {n:"Holiday Inn Express Papendorp",p:162,s:"8,0",ort:"3,9 km, Stadtrand",park:"Parken offen",x:"",u:"https://www.booking.com/hotel/nl/holiday-inn-express-utrecht-papendorp.de.html"},
-  {n:"Hotel Beijers",p:171,s:"8,8",ort:"150 m vom Zentrum",park:"nur öffentliche Parkhäuser",x:"zentral",u:"https://www.booking.com/hotel/nl/beijers.de.html",v:1},
-  {n:"Boutique Hotel Malie House",p:180,s:"8,5",ort:"1,1 km",park:"an der Straße",x:"",u:"https://www.booking.com/hotel/nl/malie.de.html"},
-  {n:"Van der Valk Hotel Utrecht",p:232,s:"8,7",ort:"3,4 km, an der Autobahn",park:"Parkhaus am Hotel",x:"",u:"https://www.booking.com/hotel/nl/van-der-valk-utrecht.de.html"}],
-  central:[["Court Hotel",225,"Parkhaus","https://www.booking.com/hotel/nl/court-city-centre-utrecht.de.html"],["Logement Petit Beijers",200,"öffentliche Parkhäuser","https://www.booking.com/hotel/nl/petit-beijers-utrecht.de.html"],["Mother Goose",292,"Parken offen","https://www.booking.com/hotel/nl/mother-goose.de.html"],["The Nox",292,"Parken offen","https://www.booking.com/hotel/nl/the-nox.de.html"]]},
- {base:"Antwerpen",when:"Fr 7.5. → Sa 8.5.",n:1,ci:"2027-05-07",co:"2027-05-08",
-  tip:"<b>Tipp:</b> Radisson Berchem – günstig, mit Parkhaus, am Bahnhof Berchem (ein Halt bis Centraal). Zurenborg Suites liegt direkt im Jugendstilviertel, das ihr am Samstag anschauen wollt.",
+  {n:"Blockhütte „Im Garten“",t:"Gartenhaus",o:"Utrecht-West",km:"ca. 6,5",p:145,s:"★ 4,97",c:666,a:"40458931",pk:"kostenlos auf dem Grundstück",g:"wie ein französisches Ferienhaus eingerichtet, sehr sauber, Frühstück möglich; Gäste loben den Parkplatz",k:"–",tip:1},
+  {n:"B&B Château BoBo",t:"B&B",o:"Utrecht-Overvecht",km:"4,3",p:152,s:"9,3",c:72,b:"nl/chateau-bobo",pk:"kostenlos am Haus",g:"tolles Frühstück, Räder gratis, sehr gutes Preis-Leistungs-Verhältnis",k:"Bad nur mit einem Vorhang abgetrennt"},
+  {n:"Hotel Mitland",t:"Hotel",o:"Utrecht",km:"1,8",p:154,s:"8,6",c:2052,b:"nl/mitland",pk:"Parkplatz am Hotel",g:"ruhig am Wasser, Hallenbad und Wellness",k:"Frühstücksraum oft voll"},
+  {n:"StudioRandijk",t:"Studio",o:"Nieuwegein",km:"8,1",p:113,s:"9,0",c:68,b:"nl/studiorandijk",pk:"an der Straße",g:"gemütlich, Blick ins Grüne, freundliche Gastgeber",k:"keine Kritik in den Bewertungen"},
+  {n:"Dobberhuisje",t:"Häuschen am Kanal",o:"IJsselstein",km:"8,6",p:159,s:"9,0",c:33,b:"nl/dobberhuisje",pk:"kostenlos am Haus",g:"ruhig direkt am Kanal mit Blick auf die Boote",k:"Duschwanne rutschig, Ofen heizt schwer regelbar"},
+  {n:"Schwimmendes Ferienhaus",t:"Haus auf dem Wasser",o:"IJsselstein",km:"ca. 8,5",p:156,s:"★ 4,71",c:315,a:"39523622",pk:"kostenlos",g:"auf dem Wasser, gut isoliert, Sonnenauf- und -untergang",k:"Preis-Leistung mit 4,6 schwächster Wert"},
+  {n:"Cavalli’s Cottage",t:"Cottage",o:"Bilthoven",km:"6,5",p:184,s:"9,2",c:131,b:"nl/cavalli-39-s-cottage",pk:"kostenlos am Haus",g:"hübsches Häuschen mit Garten, herzlicher Empfang",k:"nur eine Kochplatte"},
+  {n:"Gartenstudio am Wald",t:"Gartenhaus",o:"Bilthoven",km:"ca. 9",p:149,s:"★ 4,83",c:131,a:"841185220148873323",pk:"kostenlos auf dem Grundstück",g:"ganz privat hinten im Garten, direkt an Wanderwegen",k:"–"},
+  {n:"Mereveld Studios",t:"Studio",o:"Utrecht-Oost",km:"4,1",p:193,s:"9,0",c:61,b:"nl/mereveld-studios",pk:"kostenlos am Haus",g:"große Terrasse, ruhig, sehr sauber",k:"ohne Auto oder Rad schlecht in die Stadt; enge Zufahrt"}]},
+ {base:"Antwerpen",when:"Fr 7.5. → Sa 8.5.",n:1,ci:"2027-05-07",co:"2027-05-08",ref:"Grote Markt",
+  tip:"<b>Tipp:</b> Radisson Berchem – Tiefgarage im Haus, Bahnhof vor der Tür. Wer es persönlicher mag: Rock Lobster City Lodge (9,6), ein B&B mit Zimmern zu Rock-Stilen.",
   list:[
-  {n:"Radisson Hotel Antwerp Berchem",p:118,s:"8,6",ort:"Berchem, 3,4 km, am Bahnhof",park:"Parkhaus am Hotel",x:"",u:"https://www.booking.com/hotel/be/park-inn-by-radisson-antwerp-berchem.de.html"},
-  {n:"Zurenborg Suites",p:137,s:"8,8",ort:"Zurenborg, 3,2 km",park:"Parkhaus oder Straße",x:"im Jugendstilviertel",u:"https://www.booking.com/hotel/be/zurenborg-suites.de.html"},
-  {n:"NH Collection Antwerp Centre",p:148,s:"8,8",ort:"1,6 km",park:"Parkhaus, wenige Plätze",x:"",u:"https://www.booking.com/hotel/be/nh-collection-antwerp-centre.de.html"},
-  {n:"Van der Valk Park Lane",p:160,s:"8,8",ort:"1,7 km, am Stadtpark",park:"Parkservice 35 €",x:"",u:"https://www.booking.com/hotel/be/van-der-valk-park-lane-antwerpen.de.html"}],
-  central:[["Hotel Matelote",202,"kein Hotelparkplatz, Parkhaus Brabo","https://www.booking.com/hotel/be/matelote-antwerpen.de.html"],["Hotel FRANQ",222,"Parken 34 € pro Nacht","https://www.booking.com/hotel/be/franq.de.html"],["Hotel ’t Sandt",254,"Parkplätze am Hotel","https://www.booking.com/hotel/be/t-sandt.de.html"],["De Witte Lelie",576,"Parken offen","#"]]}
+  {n:"Radisson Hotel Antwerp Berchem",t:"Hotel",o:"Berchem",km:"3,4",p:118,s:"8,6",c:3029,b:"be/park-inn-by-radisson-antwerp-berchem",pk:"Tiefgarage im Haus (Gebühr)",g:"modern, sehr gutes Frühstück, direkt am Bahnhof Berchem",k:"Hoteleingang in der Tiefgarage schlecht ausgeschildert",tip:1},
+  {n:"Rock Lobster City Lodge",t:"B&B",o:"Antwerpen-Zuid",km:"2,7",p:134,s:"9,6",c:232,b:"be/rock-lobster-city-lodge",pk:"an der Straße – vorher fragen",g:"Zimmer im Stil verschiedener Rock-Richtungen, ruhig, Cafés zu Fuß, Gastgeber Bart und Eva",k:"Vogel im Käfig im Haus"},
+  {n:"Zurenborg Suites",t:"Apartment",o:"Zurenborg",km:"3,2",p:137,s:"8,8",c:90,b:"be/zurenborg-suites",pk:"Parkhaus oder Straße",g:"geschmackvoll, mitten im Jugendstilviertel",k:"Doppelbett aus zwei Einzelbetten"},
+  {n:"Vintage Lovers",t:"B&B",o:"Borgerhout",km:"3",p:93,s:"9,1",c:81,b:"be/vintage-lovers-antwerp",pk:"an der Straße, abends schwierig",g:"Frühstück von Gastgeber Antoine, lebendiges Viertel",k:"steile, schmale Treppen; Holztreppe hörbar"},
+  {n:"Rust en stijl",t:"Gästezimmer",o:"Wilrijk",km:"6,5",p:111,s:"9,0",c:12,b:"be/rust-en-stijl-onder-een-dak-de-perfecte-match-antwerpen",pk:"kostenlos",g:"Gastgeberin Ingrid, persönliches Frühstück",k:"erst 12 Bewertungen"},
+  {n:"Apartment in Wilrijk, 80 m²",t:"Apartment",o:"Wilrijk",km:"5,6",p:132,s:"9,1",c:82,b:"be/gezellig-luxe-appartement",pk:"kostenlos an der Straße",g:"ruhiges Wohngebiet, voll ausgestattet",k:"enge Wendeltreppe zur Wohnung"},
+  {n:"Crowne Plaza",t:"Hotel",o:"Antwerpen-Zuid",km:"3,5",p:126,s:"8,0",c:6691,b:"be/crowneplazaantwerp",pk:"Parkplatz am Hotel",g:"großes Frühstücksbuffet, Bus in die Stadt vor der Tür",k:"Bad etwas in die Jahre gekommen"},
+  {n:"Tiny House",t:"Tiny House",o:"Kruibeke",km:"ca. 11",p:168,s:"★ 4,9",c:105,a:"1329655941113861381",pk:"kostenlos auf dem Grundstück",g:"schlicht und schön, Restaurants zu Fuß",k:"–"},
+  {n:"Gartenstudio",t:"Studio",o:"Aartselaar",km:"ca. 10",p:143,s:"★ 4,93",c:14,a:"1617302579651913275",pk:"kostenlos auf dem Grundstück",g:"sehr sauber, schönes Bad",k:"erst 14 Bewertungen"}]}
 ];
 const EUR=n=>n.toLocaleString("de-DE")+" €";
 function renderHotels(){ALL=[];const v=document.getElementById("hotelview");
  let h=`<div class="daynav"><a href="#start">← Übersicht</a><span></span></div>
- <h1>Hotels</h1><p class="lead">Freie Doppelzimmer für eure Nächte. Der Tipp steht jeweils oben, darunter die Alternativen nach Preis. Vorrang haben Unterkünfte etwas außerhalb, an denen ihr sicher parken könnt. Preise: günstigstes freies Zimmer für zwei, Gesamtpreis laut Booking bzw. Airbnb, abgefragt am 26.12.2026. Sie ändern sich täglich. Gebucht ist noch nichts.</p>`;
- let sum=0;
- HOT.forEach((b,i)=>{const pn=x=>b.n>1?`<small>${EUR(Math.round(x/b.n))} pro Nacht</small>`:"";
+ <h1>Hotels</h1><p class="lead">Freie Doppelzimmer und kleine Häuser für eure Nächte, gern außerhalb – ihr habt ja das Auto. Preis: günstigste freie Option für zwei, Gesamtpreis, abgefragt am 26.12.2026. Entfernung: Luftlinie zur Stadtmitte (bei Airbnb ungefähr, weil die genaue Adresse erst nach der Buchung kommt). Bewertung: Booking von 10, Airbnb ★ von 5. „Gut“ und „Kritik“ sind aus den Gästebewertungen zusammengefasst. Gebucht ist noch nichts.</p>`;
+ HOT.forEach((b,i)=>{
   h+=`<div class="pl-base ho"><div class="pl-head"><h3>${i+1} · ${b.base}</h3><span>${b.when} · ${b.n} ${b.n>1?"Nächte":"Nacht"}</span></div>`;
-  h+=`<div class="pl-note">${b.tip}</div>`;
-  b.list.forEach(x=>{h+=`<a class="ho-row" href="${BK(x.u,b.ci,b.co)}" target="_blank" rel="noopener"><div class="ho-n">${x.n}${x.v?' <em>vorgeschlagen</em>':''}<small>${x.ort}</small></div><div class="ho-park">🅿︎ ${x.park}${x.x?`<small>${x.x}</small>`:''}</div><div class="ho-s">${x.s}<small>Booking</small></div><div class="ho-p">${EUR(x.p)}${pn(x.p)}</div></a>`;});
-  if(b.air){h+=`<div class="ho-sub">Airbnb</div>`;b.air.forEach(x=>{h+=`<a class="ho-row" href="${AB(x.id,b.ci,b.co)}" target="_blank" rel="noopener"><div class="ho-n">${x.n}<small>${x.ort}</small></div><div class="ho-park">🅿︎ kostenlos</div><div class="ho-s">★ ${x.s}<small>Airbnb</small></div><div class="ho-p">${EUR(x.p)}${pn(x.p)}</div></a>`;});h+=`<div class="pl-note small">${b.airnote}</div>`;}
-  if(b.central)h+=`<div class="pl-note small"><b>Zentral, aber teurer oder schwieriger zu parken:</b> ${b.central.map(c=>`${c[3]!=="#"?`<a href="${BK(c[3],b.ci,b.co)}" target="_blank" rel="noopener">${c[0]}</a>`:c[0]} ${EUR(c[1])} (${c[2]})`).join(" · ")}</div>`;
+  h+=`<div class="pl-note">${b.tip}</div><div class="ho-hd"><span>Unterkunft</span><span>Entfernung</span><span>Bewertung</span><span>Preis</span></div>`;
+  b.list.forEach(x=>{const url=x.a?AB(x.a,b.ci,b.co):BK(BKU(x.b),b.ci,b.co);const src=x.a?"Airbnb":"Booking";
+   h+=`<a class="ho-row${x.tip?" tip":""}" href="${url}" target="_blank" rel="noopener">
+    <div class="ho-n">${x.n}${x.tip?' <em>Tipp</em>':''}<small>${x.t} · ${x.o}</small></div>
+    <div class="ho-km">${x.km} km</div>
+    <div class="ho-s">${x.s}<small>${x.c.toLocaleString("de-DE")} · ${src}</small></div>
+    <div class="ho-p">${EUR(x.p)}${b.n>1?`<small>${EUR(Math.round(x.p/b.n))} / Nacht</small>`:""}</div>
+    <div class="ho-x"><span>🅿︎ ${x.pk}</span><span class="g">+ ${x.g}</span>${x.k&&x.k!=="–"?`<span class="k">− ${x.k}</span>`:""}</div></a>`;});
   if(b.gone)h+=`<div class="pl-note small">${b.gone}</div>`;
   h+=`</div>`;});
- h+=`<div class="pl-home">Mit den Tipps (d’Olde Smidse, De Ranck, Mitland, Radisson Berchem) kosten die sechs Nächte zusammen etwa <b>908 €</b>.</div>`;
+ h+=`<div class="pl-home">Mit den Tipps (Zilverreiger, De Ranck, Blockhütte Utrecht, Radisson Berchem) kosten die sechs Nächte zusammen etwa <b>893 €</b>.</div>`;
  v.innerHTML=h;}
 let overviewMap=null;
 function route(){const id=location.hash.slice(1);const d=DAYS.find(x=>x.id===id);
