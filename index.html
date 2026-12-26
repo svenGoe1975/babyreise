@@ -164,6 +164,13 @@
   .ho-x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12.5px;color:#444;line-height:1.45}
   .ho-x .g{color:#2f6b3a} .ho-x .k{color:#9a4a1c}
   .pl-note.small{font-size:12.5px;color:var(--muted)}
+  .ho-row{position:relative;padding-right:44px!important} .ho-hd{padding-right:44px}
+  .ho-del{position:absolute;top:9px;right:10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:13px;line-height:1;cursor:pointer}
+  .ho-del:hover{background:#fdecea;color:#b3261e;border-color:#f3b8b3}
+  .ho-help{font-size:13.5px;color:var(--muted);margin:-6px 0 16px}
+  .ho-gone{padding:10px 16px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .ho-gone button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:12px;color:#555;cursor:pointer;text-decoration:line-through;text-decoration-color:#bbb}
+  .ho-gone button:hover{text-decoration:none;color:var(--blue);border-color:var(--blue)} .ho-gone button.all{text-decoration:none;color:var(--blue)}
   @media(max-width:600px){.ho-hd{display:none}.ho-row{grid-template-columns:1fr auto}.ho-km{grid-column:1;grid-row:2;text-align:left;font-weight:400;font-size:13px;color:var(--muted)}.ho-km:before{content:"Entfernung: "}.ho-s{grid-column:2;grid-row:2;text-align:right}.ho-p{grid-column:2;grid-row:1}.ho-x{flex-direction:column}}
   .pl-home{padding:10px 16px;font-size:14px;color:var(--muted)}
   @media(max-width:600px){.pl-row{grid-template-columns:70px 1fr}.pl-row .km{grid-column:2;text-align:left}}
@@ -951,22 +958,38 @@ const HOT=[
   {n:"Gartenstudio",t:"Studio",o:"Aartselaar",km:"ca. 10",p:143,s:"★ 4,93",c:14,a:"1617302579651913275",pk:"kostenlos auf dem Grundstück",g:"sehr sauber, schönes Bad",k:"erst 14 Bewertungen"}]}
 ];
 const EUR=n=>n.toLocaleString("de-DE")+" €";
-function renderHotels(){ALL=[];const v=document.getElementById("hotelview");
+let HID=new Set();try{HID=new Set(JSON.parse(localStorage.getItem("hotels-hidden")||"[]"));}catch(e){}
+let HSYNC=false;
+const hkey=(b,x)=>b.base+"|"+x.n;
+function hsave(){const arr=[...HID];try{localStorage.setItem("hotels-hidden",JSON.stringify(arr));}catch(e){}
+ if(API)fetch("api/hotels",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({hidden:arr})}).catch(()=>{});}
+function hload(){if(!API||HSYNC)return;HSYNC=true;fetch("api/hotels",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.hidden)){const ch=d.hidden.join()!==[...HID].join();HID=new Set(d.hidden);try{localStorage.setItem("hotels-hidden",JSON.stringify(d.hidden));}catch(e){}if(ch&&location.hash==="#hotels")renderHotels();}}).catch(()=>{});}
+document.addEventListener("click",e=>{const del=e.target.closest("[data-hdel]"),res=e.target.closest("[data-hres]"),all=e.target.closest("[data-hall]");
+ if(!del&&!res&&!all)return;e.preventDefault();e.stopPropagation();const y=window.scrollY;
+ if(del)HID.add(del.dataset.hdel);if(res)HID.delete(res.dataset.hres);if(all)[...HID].filter(k=>k.startsWith(all.dataset.hall+"|")).forEach(k=>HID.delete(k));
+ hsave();renderHotels();window.scrollTo(0,y);},true);
+function renderHotels(){ALL=[];hload();const v=document.getElementById("hotelview");
  let h=`<div class="daynav"><a href="#start">← Übersicht</a><span></span></div>
- <h1>Hotels</h1><p class="lead">Freie Doppelzimmer und kleine Häuser für eure Nächte, gern außerhalb – ihr habt ja das Auto. Preis: günstigste freie Option für zwei, Gesamtpreis, abgefragt am 26.12.2026. Entfernung: Luftlinie zur Stadtmitte (bei Airbnb ungefähr, weil die genaue Adresse erst nach der Buchung kommt). Bewertung: Booking von 10, Airbnb ★ von 5. „Gut“ und „Kritik“ sind aus den Gästebewertungen zusammengefasst. Gebucht ist noch nichts.</p>`;
- HOT.forEach((b,i)=>{
-  h+=`<div class="pl-base ho"><div class="pl-head"><h3>${i+1} · ${b.base}</h3><span>${b.when} · ${b.n} ${b.n>1?"Nächte":"Nacht"}</span></div>`;
+ <h1>Hotels</h1><p class="lead">Freie Doppelzimmer und kleine Häuser für eure Nächte, gern außerhalb – ihr habt ja das Auto. Preis: günstigste freie Option für zwei, Gesamtpreis, abgefragt am 26.12.2026. Entfernung: Luftlinie zur Stadtmitte (bei Airbnb ungefähr, weil die genaue Adresse erst nach der Buchung kommt). Bewertung: Booking von 10, Airbnb ★ von 5. „Gut“ und „Kritik“ sind aus den Gästebewertungen zusammengefasst. Gebucht ist noch nichts.</p>
+ <p class="ho-help">Gefällt euch etwas nicht, klickt auf <b>✕</b> – die Unterkunft verschwindet aus der Liste und steht unten im Kasten, wo ihr sie wieder zurückholen könnt. Die Auswahl gilt für euch beide.</p>`;
+ let cheap=0,allOk=true;
+ HOT.forEach((b,i)=>{const vis=b.list.filter(x=>!HID.has(hkey(b,x))),gone=b.list.filter(x=>HID.has(hkey(b,x)));
+  if(vis.length)cheap+=Math.min(...vis.map(x=>x.p));else allOk=false;
+  h+=`<div class="pl-base ho"><div class="pl-head"><h3>${i+1} · ${b.base}</h3><span>${b.when} · ${b.n} ${b.n>1?"Nächte":"Nacht"} · ${vis.length} von ${b.list.length} übrig</span></div>`;
   h+=`<div class="pl-note">${b.tip}</div><div class="ho-hd"><span>Unterkunft</span><span>Entfernung</span><span>Bewertung</span><span>Preis</span></div>`;
-  b.list.forEach(x=>{const url=x.a?AB(x.a,b.ci,b.co):BK(BKU(x.b),b.ci,b.co);const src=x.a?"Airbnb":"Booking";
+  vis.forEach(x=>{const url=x.a?AB(x.a,b.ci,b.co):BK(BKU(x.b),b.ci,b.co);const src=x.a?"Airbnb":"Booking";
    h+=`<a class="ho-row${x.tip?" tip":""}" href="${url}" target="_blank" rel="noopener">
     <div class="ho-n">${x.n}${x.tip?' <em>Tipp</em>':''}<small>${x.t} · ${x.o}</small></div>
     <div class="ho-km">${x.km} km</div>
     <div class="ho-s">${x.s}<small>${x.c.toLocaleString("de-DE")} · ${src}</small></div>
     <div class="ho-p">${EUR(x.p)}${b.n>1?`<small>${EUR(Math.round(x.p/b.n))} / Nacht</small>`:""}</div>
+    <button class="ho-del" data-hdel="${hkey(b,x).replace(/"/g,"&quot;")}" title="Aus der Liste nehmen" aria-label="${x.n} aus der Liste nehmen">✕</button>
     <div class="ho-x"><span>🅿︎ ${x.pk}</span><span class="g">+ ${x.g}</span>${x.k&&x.k!=="–"?`<span class="k">− ${x.k}</span>`:""}</div></a>`;});
+  if(!vis.length)h+=`<div class="pl-note">Alle Unterkünfte aussortiert.</div>`;
+  if(gone.length)h+=`<div class="ho-gone"><b>Aussortiert:</b> ${gone.map(x=>`<button data-hres="${hkey(b,x).replace(/"/g,"&quot;")}" title="Zurückholen">${x.n} ↺</button>`).join(" ")} <button class="all" data-hall="${b.base}">alle zurückholen</button></div>`;
   if(b.gone)h+=`<div class="pl-note small">${b.gone}</div>`;
   h+=`</div>`;});
- h+=`<div class="pl-home">Mit den Tipps (Zilverreiger, De Ranck, Blockhütte Utrecht, Radisson Berchem) kosten die sechs Nächte zusammen etwa <b>893 €</b>.</div>`;
+ h+=`<div class="pl-home">${allOk?`Die jeweils günstigste übrige Unterkunft kostet für alle sechs Nächte zusammen <b>${EUR(cheap)}</b>.`:"An mindestens einem Standort ist nichts mehr übrig."}</div>`;
  v.innerHTML=h;}
 let overviewMap=null;
 function route(){const id=location.hash.slice(1);const d=DAYS.find(x=>x.id===id);

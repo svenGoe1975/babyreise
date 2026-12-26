@@ -69,6 +69,11 @@ http.createServer(async (req, res) => {
       for (const [n, v] of Object.entries(body.votes || {})) if (okName(n)) await put("p:" + n, v);
       return send(res, 200, { ok: true });
     }
+    if (p === "/api/hotels" && req.method === "GET") { const all = await getAll(); return send(res, 200, (all.hotels && all.hotels.data) || { hidden: [] }); }
+    if (p === "/api/hotels" && req.method === "PUT") {
+      const body = await readBody(req); const hidden = (body.hidden || []).filter(x => typeof x === "string" && x.length <= 120).slice(0, 300);
+      await put("hotels", { hidden }); return send(res, 200, { ok: true, hidden });
+    }
     if (p.startsWith("/api/")) return send(res, 404, { error: "unbekannt" });
     // statische Dateien
     let f = p === "/" ? "/index.html" : p;
