@@ -145,6 +145,18 @@
   .vcard .pick{border:1px solid var(--orange);background:#fff;color:var(--orange);font-weight:600;border-radius:8px;padding:6px 11px;cursor:pointer;font-size:13px}
   .vcard.mine .pick{background:var(--orange);color:#fff}
   .vcard .act a{font-size:13px}
+  .pl-base{border:1px solid var(--line);border-radius:14px;background:#fff;margin:0 0 18px;overflow:hidden}
+  .pl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 16px;background:var(--blue-soft)}
+  .pl-head h3{margin:0;font-size:18px;font-family:Fraunces,Georgia,serif;color:var(--blue)} .pl-head span{font-size:13px;color:var(--blue);font-weight:600}
+  .pl-row{display:grid;grid-template-columns:86px 1fr 92px;gap:12px;padding:10px 16px;border-top:1px solid var(--line);font-size:14px;align-items:start}
+  .pl-row .d{font-weight:700} .pl-row .d small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  .pl-row .km{font-size:12px;color:var(--muted);text-align:right}
+  .pl-row .t b{font-weight:600} .pl-row .t .opt{color:var(--muted)}
+  .pl-row.full{background:#fffaf3} .pl-row.full .d:after{content:"ganzer Tag vor Ort";display:block;font-size:11px;font-weight:600;color:var(--orange);margin-top:2px}
+  .pl-note{padding:10px 16px;border-top:1px dashed var(--line);font-size:13px;line-height:1.5}
+  .pl-note b{color:var(--orange)}
+  .pl-home{padding:10px 16px;font-size:14px;color:var(--muted)}
+  @media(max-width:600px){.pl-row{grid-template-columns:70px 1fr}.pl-row .km{grid-column:2;text-align:left}}
   .grnote{font-size:12px;color:var(--muted);margin:8px 0 0}
   .eat li b{color:var(--ink)} .eat li .when{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--orange);font-weight:600}
   .stay{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line)}
@@ -275,7 +287,7 @@
 </header>
 
 <nav class="days"><div class="wrap">
-  <a href="#verlauf" class="hl">Reiseverlauf</a><a href="#start">Übersicht</a><a href="#route">Route</a>
+  <a href="#verlauf" class="hl">Reiseverlauf</a><a href="#plan">Tage &amp; Nächte</a><a href="#start">Übersicht</a><a href="#route">Route</a>
   <a href="#tag1">Tag 1</a><a href="#tag2">Tag 2</a><a href="#tag3">Tag 3</a><a href="#tag4">Tag 4</a>
   <a href="#tag5">Tag 5</a><a href="#tag6">Tag 6</a><a href="#tag7">Tag 7</a><a href="#tag8">Tag 8</a>
   <a href="#unterkunft">Airbnb?</a><a href="#praktisch">Gut zu wissen</a>
@@ -381,6 +393,7 @@
 <main id="wahlview" class="wrap" hidden></main>
 <main id="pruefview" class="wrap" hidden></main>
 <main id="verlaufview" class="wrap" hidden></main>
+<main id="planview" class="wrap" hidden></main>
 <section id="bildnachweise" style="padding-top:10px"><div class="wrap">
   <h2 class="section-title" style="font-size:22px">Bildnachweise</h2>
   <p class="lead" style="font-size:13px">Alle Fotos stammen von Wikimedia Commons und stehen unter freien Lizenzen. Urheber und Lizenz je Bild:</p>
@@ -844,9 +857,41 @@ document.addEventListener("click",e=>{const vv=document.getElementById("verlaufv
  const j=e.target.closest("[data-vjump]");if(j){e.preventDefault();document.getElementById("stay-"+j.dataset.vjump).scrollIntoView({behavior:"smooth"});return;}
 },true);
 
+
+// ===== Tage & Nächte (kompakt, ohne Fotos) =====
+const PLAN=[
+ {base:"Giethoorn",nights:2,days:[
+  ["Tag 1","Sa 1.5.","<b>Göttingen → Deventer</b> (Mittag am Brink) → <b>Tulpenfelder Noordoostpolder</b> → abends Ankunft Giethoorn","ca. 425 km"],
+  ["Tag 2","So 2.5.","<b>Giethoorn:</b> Flüsterboot 7:30–10 Uhr · danach frei <span class=\"opt\">· optional Blokzijl (Hafen, Schleuse)</span>","kaum Auto",1]],
+  note:"<b>Lohnt sich 2 Nächte?</b> Nur wenn ihr Tag 2 als Ruhetag wollt. Das Programm ist die Bootstour; die ist früh am schönsten, weil ab ca. 11 Uhr die Tagesgäste kommen. Ohne frühes Aufstehen: Boot ab ca. 9:30 nehmen und gleich hinaus auf die Seen der Weerribben statt durch den Dorfkern – oder am späten Nachmittag fahren, wenn es wieder ruhiger wird (Öffnungszeiten des Verleihs vorher prüfen)."},
+ {base:"Amsterdam",nights:1,days:[
+  ["Tag 3","Mo 3.5.","<b>Edam</b> (Grachten, Käsewaage) · <b>Broek in Waterland</b> (Holzhäuser) · abends <b>Jordaan</b>","ca. 150 km"]],
+  note:"Eine Nacht reicht: Am Tag 4 seid ihr noch bis zum frühen Abend in Amsterdam."},
+ {base:"Haarlem",nights:2,days:[
+  ["Tag 4","Di 4.5.","<b>Amsterdam</b> ganzer Tag: De Pijp, Grachten vom Boot, Fähre nach Noord · abends nach Haarlem","ca. 25 km"],
+  ["Tag 5","Mi 5.5.","<b>Keukenhof</b> ab 8 Uhr · <b>Felder bei Lisse</b> zu Fuß · nachmittags <b>Leiden</b> · abends Haarlem","ca. 70 km",1],
+  ["Tag 6","Do 6.5.","Vormittags <b>Haarlem</b> (Grote Markt, Spaarne) · <span class=\"opt\">optional Naarden</span> · abends Utrecht","ca. 80 km"]],
+  note:"<b>Lohnt sich 2 Nächte?</b> Ja: Haarlem ist der Ausgangspunkt für Keukenhof und Leiden, ihr packt dafür nicht um. Haarlem selbst seht ihr aber nur am Donnerstagvormittag."},
+ {base:"Utrecht",nights:1,days:[
+  ["Tag 7","Fr 7.5.","Vormittags <b>Utrecht</b> (Domturm, Kreuzgang) · dann <b>Antwerpen:</b> Grote Markt, Kathedrale, Schelde","ca. 110 km"]],
+  note:"Utrecht erlebt ihr am Donnerstagabend und Freitagvormittag."},
+ {base:"Antwerpen",nights:1,days:[
+  ["Tag 8","Sa 8.5.","<b>Antwerpen-Centraal</b> · <span class=\"opt\">optional Zurenborg (Jugendstil)</span> · Pause in Venlo · nach Hause","ca. 470 km"]],
+  note:""}
+];
+function renderPlan(){ALL=[];const v=document.getElementById("planview");
+ let h=`<div class="daynav"><a href="#start">← Übersicht</a><span></span></div>
+ <h1>Tage &amp; Nächte</h1><p class="lead">Die Reise auf einen Blick, ohne Fotos: wo ihr den Tag verbringt und wo ihr schlaft. Jeder Kasten ist ein Standort; die Tage darunter beginnen dort, wo ihr übernachtet habt. Ein <b>ganzer Tag vor Ort</b> ist der Tag ohne Umzug.</p>`;
+ PLAN.forEach((b,i)=>{h+=`<div class="pl-base"><div class="pl-head"><h3>${i+1} · ${b.base}</h3><span>${b.nights} ${b.nights>1?"Nächte":"Nacht"}</span></div>`;
+  b.days.forEach(d=>{h+=`<div class="pl-row ${d[4]?"full":""}"><div class="d">${d[0]}<small>${d[1]}</small></div><div class="t">${d[2]}</div><div class="km">${d[3]}</div></div>`;});
+  if(b.note)h+=`<div class="pl-note">${b.note}</div>`;h+=`</div>`;});
+ h+=`<div class="pl-home">Samstagabend, 8. Mai: zurück in Göttingen.</div>`;
+ v.innerHTML=h;}
 let overviewMap=null;
 function route(){const id=location.hash.slice(1);const d=DAYS.find(x=>x.id===id);
- const ov=document.getElementById("overview"),dv=document.getElementById("dayview"),wv=document.getElementById("wahlview"),pv=document.getElementById("pruefview"),vv=document.getElementById("verlaufview");wv.hidden=true;pv.hidden=true;vv.hidden=true;
+ const ov=document.getElementById("overview"),dv=document.getElementById("dayview"),wv=document.getElementById("wahlview"),pv=document.getElementById("pruefview"),vv=document.getElementById("verlaufview"),plv=document.getElementById("planview");wv.hidden=true;pv.hidden=true;vv.hidden=true;plv.hidden=true;
+ {const bn=document.getElementById("bildnachweise");if(bn)bn.hidden=(id==="plan");}
+ if(id==="plan"){ov.hidden=true;dv.hidden=true;plv.hidden=false;renderPlan();window.scrollTo(0,0);return;}
  if(id==="verlauf"){ov.hidden=true;dv.hidden=true;vv.hidden=false;renderVerlauf();window.scrollTo(0,0);return;}
  if(id==="pruefen"){ov.hidden=true;dv.hidden=true;pv.hidden=false;renderPruef();window.scrollTo(0,0);wload().then(()=>renderPruef());return;}
  if(id==="auswahl"){ov.hidden=true;dv.hidden=true;wv.hidden=false;renderWahl();window.scrollTo(0,0);wload().then(ch=>{if(ch||API)renderWahl();});return;}
