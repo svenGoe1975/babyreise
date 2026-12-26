@@ -305,7 +305,7 @@
       <div class="base"><div class="n">Standort 1 · 1 Nacht</div><h3>Giethoorn</h3><p>So. Unterwegs Deventer, die Tulpenfelder der Noordoostpolder und Lemmer. Montag nach dem Frühstück weiter.</p></div>
       <div class="base"><div class="n">Standort 2 · 3 Nächte</div><h3>Haarlem</h3><p>Mo + Di + Mi. Ankunft über Edam und Broek. Dienstag mit dem Zug nach Amsterdam (15 Min.). Mittwoch Keukenhof, Felder bei Lisse, Leiden.</p></div>
       <div class="base"><div class="n">Standort 3 · 1 Nacht</div><h3>Utrecht</h3><p>Do. Unterwegs Haarlem und Naarden, abends an der Oudegracht. Freitagmorgen Domturm und Altstadt.</p></div>
-      <div class="base"><div class="n">Standort 4 · 1 Nacht</div><h3>Antwerpen</h3><p>Fr. Nachmittag und Abend in der Altstadt an der Schelde. Samstag Bahnhof und Jugendstil, Mittag in Eindhoven, dann Heimfahrt.</p></div>
+      <div class="base"><div class="n">Standort 4 · 1 Nacht</div><h3>Antwerpen</h3><p>Fr. Nachmittag und Abend in der Altstadt an der Schelde. Samstag Bahnhof und Jugendstil, Mittag mit Street Art in Eindhoven, dann Heimfahrt.</p></div>
     </div>
   </div>
 </section>
@@ -503,9 +503,9 @@ const DAYS = [
     { optional:true, name:"Zurenborg", time:"ca. 10 – 11:30 Uhr", img:["an-7","an-7b","an-7"],
       todo:["Die Cogels-Osylei: eine ganze Straße voller Jugendstil- und Belle-Époque-Häuser","Ruhiges Wohnviertel, kaum Touristen"],
       tip:"Liegt etwa zehn Minuten südöstlich vom Bahnhof." },
-    { name:"Eindhoven: Strijp-S", time:"ca. 12:30 – 14:30 Uhr", img:["ei-1","ei-1","ei-1"],
-      todo:["Das frühere Philips-Fabrikgelände, heute ein Viertel mit Lofts, Ateliers, Cafés und Märkten","Mittagessen zwischen den alten Fabrikhallen","Danach rund vier Stunden bis Göttingen"],
-      tip:"Parkhäuser direkt im Viertel; von der Autobahn A2 sind es nur wenige Minuten." }
+    { name:"Eindhoven: Design und Street Art", time:"ca. 12:30 – 14:30 Uhr", img:["ei-1","ei-1","ei-1"],
+      todo:["Mittagessen auf Strijp-S, dem Design- und Kreativviertel der Stadt","Street Art rund um den Ketelhuisplein und den Skatepark Area51, hinter dem Klokgebouw das größte Wandbild der Niederlande mit einem einzigen Thema","Die Trudo Toren, ein 76 Meter hoher bepflanzter Wohnturm, und Plug-in-City aus bunten Seecontainern","Auf dem Weg zur Autobahn: der Berenkuil, ein Verkehrskreisel voller Graffiti, wo Sprayer das ganze Jahr malen"],
+      tip:"Parkhäuser direkt im Viertel; von der Autobahn A2 sind es nur wenige Minuten. Der Berenkuil liegt im Osten der Stadt, Richtung A270/A67." }
    ]}
 ];
 const CITYNAMES={deventer:"Deventer",haarlem:"Haarlem",utrecht:"Utrecht",nop:"Noordoostpolder",giethoorn:"Giethoorn",weerribben:"Weerribben & Blokzijl",waterloopbos:"Waterloopbos",urk:"Urk",sloten:"Sloten",hindeloopen:"Hindeloopen",afsluitdijk:"Afsluitdijk",kopnh:"Kop van Noord-Holland",hortus:"Hortus Bulborum",derijp:"De Rijp",schermer:"Schermer",bergen:"Bergen",texel:"Texel",broek:"Broek in Waterland",durgerdam:"Durgerdam",ndsm:"NDSM-Werft",keukenhof:"Keukenhof",bollenstreek:"Bollenstreek",noordwijk:"Noordwijk",aarlanderveen:"Aarlanderveen",bunker:"Bunker 599"};
@@ -585,10 +585,11 @@ tag6:{story:`Am Morgen noch einmal Utrecht: der Domturm, der stille Kreuzgang, d
       {t:"Bier danach",n:"Café Den Engel",d:"Traditionelles Café am Grote Markt, seit Generationen ein Treffpunkt.",q:"Cafe Den Engel Grote Markt Antwerpen",r:4.4,c:2786},
       {t:"Bier danach",n:"Billie’s",d:"Gemütliche Bierkneipe in der Kammenstraat, große Auswahl.",q:"Billie's Kammenstraat Antwerpen",r:4.7,c:1984}],
  hotels:"antwerpen"},
-tag7:{story:`Am Samstagmorgen schaut ihr euch den Bahnhof Antwerpen-Centraal an, einen der schönsten Bahnhöfe der Welt. Wer mag, geht weiter nach Zurenborg zur Cogels-Osylei mit ihren Jugendstilhäusern. Gegen 11:30 Uhr fahrt ihr los und seid nach einer Stunde in Eindhoven. Auf Strijp-S, dem alten Philips-Gelände, esst ihr zu Mittag. Danach sind es noch rund vier Stunden; am frühen Abend seid ihr zurück in Göttingen.`,
+tag7:{story:`Am Samstagmorgen schaut ihr euch den Bahnhof Antwerpen-Centraal an, einen der schönsten Bahnhöfe der Welt. Wer mag, geht weiter nach Zurenborg zur Cogels-Osylei mit ihren Jugendstilhäusern. Gegen 11:30 Uhr fahrt ihr los und seid nach einer Stunde in Eindhoven, der Designstadt der Niederlande. Auf Strijp-S esst ihr zu Mittag und schaut euch Street Art und Architektur an, auf dem Weg zur Autobahn noch den Graffiti-Kreisel Berenkuil. Danach sind es rund vier Stunden; am frühen Abend seid ihr zurück in Göttingen.`,
  eat:[{t:"Frühstück",n:"Lloyd Coffee Eatery",d:"Brunch-Café an der Meir, samstags ab 9 Uhr.",q:"Lloyd Coffee Eatery Meir Antwerpen",r:4.6,c:2121},
       {t:"Frühstück",n:"Caffe Mundi",d:"Kaffee und Frühstück in der Altstadt, samstags ab 9:30 Uhr.",q:"Caffe Mundi Oude Beurs Antwerpen",r:4.6,c:1286},
       {t:"Mittag in Eindhoven",n:"Teds Strijp-S",d:"All-Day-Café auf Strijp-S, samstags 9–17 Uhr. Am Wochenende reservieren.",q:"Teds Eindhoven Strijp S",r:4.5,c:687},
+      {t:"Mittag in Eindhoven",n:"Brouwerij het Veem",d:"Brauerei im Veemgebouw auf Strijp-S, eigene Biere und kleine Küche, samstags ab 12 Uhr.",q:"Brouwerij het Veem Eindhoven",r:4.5,c:882},
       {t:"Mittag in Eindhoven",n:"De Oude Telefooncentrale",d:"Café-Restaurant in der alten Telefonzentrale, Einrichtung aus Schaltschränken, samstags ab 11 Uhr.",q:"De Oude Telefooncentrale Eindhoven",r:4.3,c:332},
       {t:"Mittag in Eindhoven",n:"Zoet & Zout",d:"Großes Lunch-Restaurant in der Innenstadt, großzügige Portionen.",q:"Restaurant Zoet & Zout Eindhoven",r:4.4,c:2714}]}
 };
@@ -864,7 +865,7 @@ const PLAN=[
   ["Tag 6","Fr 7.5.","Vormittags <b>Utrecht</b> (Domturm, Kreuzgang) · dann <b>Antwerpen:</b> Grote Markt, Kathedrale, Schelde","ca. 110 km"]],
   note:"Utrecht erlebt ihr am Donnerstagabend und Freitagvormittag."},
  {base:"Antwerpen",nights:1,days:[
-  ["Tag 7","Sa 8.5.","<b>Antwerpen-Centraal</b> · <span class=\"opt\">optional Zurenborg (Jugendstil)</span> · Mittag in <b>Eindhoven</b> (Strijp-S) · nach Hause","ca. 460 km"]],
+  ["Tag 7","Sa 8.5.","<b>Antwerpen-Centraal</b> · <span class=\"opt\">optional Zurenborg (Jugendstil)</span> · Mittag in <b>Eindhoven</b> (Design und Street Art auf Strijp-S, Graffiti-Kreisel Berenkuil) · nach Hause","ca. 460 km"]],
   note:""}
 ];
 function renderPlan(){ALL=[];const v=document.getElementById("planview");
